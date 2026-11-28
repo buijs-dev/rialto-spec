@@ -39,7 +39,8 @@ The dev server does not watch the files outside `site/`: after editing one, run 
   repository on GitHub (`develop`).
 - The copies (`src/content/docs/`, `public/spec/`, `public/llms.txt`, `public/llms-full.txt`) are generated and ignored
   by git. Edit the source, never the copy.
-- Only `astro.config.mjs`, `src/content.config.ts`, `public/CNAME` and `public/favicon.svg` belong to the site itself.
+- Only `astro.config.mjs`, `src/content.config.ts`, `public/CNAME` and the icons in `public/` (`favicon.svg`,
+  `favicon.ico`, `apple-touch-icon.png`) belong to the site itself.
 
 ## A new page
 
