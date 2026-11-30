@@ -16,13 +16,20 @@ design decisions. They cite the requirements rather than repeat them.
 - [Remote sources and the lock](guides/remote-sources.md)
 - [Types](guides/types.md)
 
-## Reference implementation
+## Reference implementations
 
-The owner develops [rialto-jvm](https://github.com/buijs-dev/rialto-jvm) alongside the specification, slice by slice:
-the command-line tool `rialto`, a Gradle plugin, and a library with a typed contract model.
+The owner develops these alongside the specification, slice by slice:
 
-In slice 0 it brings loading, validation (`rialto validate`) and bundling (`rialto bundle`) of contracts, with the
-[standard diagnostic codes](../spec/contract.md#standard-diagnostic-codes).
+| Repository | Language | What it is | In slice 0 |
+|---|---|---|---|
+| [rialto-jvm](https://github.com/buijs-dev/rialto-jvm) | Kotlin | The command-line tool `rialto`, a Gradle plugin, and a library with a typed contract model | Loading, validation (`rialto validate`), bundling (`rialto bundle`) and `rialto conformance` |
+| [rialto-dart](https://github.com/buijs-dev/rialto-dart) | Dart | The library a generator written in Dart reads a contract with | The model of the contract format |
+| [fabrio-jvm](https://github.com/buijs-dev/fabrio-jvm) | Kotlin | Fabrio, the reference generator for the server ([fabrio.buijs.dev](https://fabrio.buijs.dev/)) | Reading a contract into its intermediate representation |
+| [fabrio-dart](https://github.com/buijs-dev/fabrio-dart) | Dart | Fabrio, the reference generator for the client | Reading a contract into the intermediate representation of a client |
+
+Of these, only `rialto` validates. It checks a contract, with the
+[standard diagnostic codes](../spec/contract.md#standard-diagnostic-codes), and bundles it into one document; a
+generator in any language reads the result.
 
 ## Conformance
 
