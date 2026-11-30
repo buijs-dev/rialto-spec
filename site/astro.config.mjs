@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import fondamenta from '@buijs-dev/fondamenta/starlight';
 import { loadEnv } from 'vite';
 import { existsSync } from 'node:fs';
 
@@ -18,6 +19,8 @@ export default defineConfig({
         starlight({
             title: 'Rialto',
             description: 'A contract-driven architecture for generated applications',
+            // The shared style of the buijs-dev sites, in Rialto's colours.
+            plugins: [fondamenta({ product: 'rialto' })],
             social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/buijs-dev/rialto-spec' }],
             editLink: { baseUrl: 'https://github.com/buijs-dev/rialto-spec/edit/develop/' },
             sidebar: [
