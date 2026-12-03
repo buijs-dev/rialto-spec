@@ -1,0 +1,13 @@
+# expect: RIALTO-K006
+# capabilities: domain.entity, domain.value-object
+# A value that wraps a decimal of more than 38 digits (K2.12).
+rialto: "1.0.0"
+info: {name: decimal-wraps, version: 1.0.0}
+types:
+  Amount: {kind: value, wraps: "decimal(39,2)"}
+  Thing:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      amount: {type: Amount}

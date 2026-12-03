@@ -25,6 +25,7 @@ Rialto does not replace the standards you already use. It connects them:
 
 - **OpenAPI** for HTTP and REST;
 - **AsyncAPI** for messaging and event streams;
+- **JSON Schema** for schemas shared without an API around them;
 - **SQL** for the database schema.
 
 The contract points into those documents instead of repeating them, and adds what they do not say: which domain type
@@ -89,8 +90,8 @@ subscriptions:
     delivery: {attempts: 5, deadLetter: events#/channels/shipmentEventsDeadLetter}
 ```
 
-The full version of this contract, with its OpenAPI, AsyncAPI and SQL documents, becomes the Shipment example in a
-later slice.
+The full version of this contract, with its OpenAPI, AsyncAPI and SQL documents, is the
+[Shipment example](examples/shipment/README.md).
 
 ### What Rialto gives you
 
@@ -154,8 +155,8 @@ specification, its test contracts and documentation, and the tooling and generat
 
 | Slice | Content | Status |
 |---|---|---|
-| 0 | Foundation: the whole contract format and its [JSON Schema](spec/contract-1.0.0.schema.json), [core](spec/core.md) (C1–C8), [contract](spec/contract.md) (K), the shared test contracts for the format | this repository |
-| 1 | Domain and mapping profiles (D, M) | planned |
+| 0 | Foundation: the whole contract format and its [JSON Schema](spec/contract-1.0.0.schema.json), [core](spec/core.md) (C1–C8), [contract](spec/contract.md) (K), the shared test contracts for the format | done |
+| 1 | [Domain](spec/profiles/domain.md) and [mapping](spec/profiles/mapping.md) profiles (D, M), `jsonschema` sources, the [Shipment example](examples/shipment/README.md) | this repository |
 | 2 | REST and errors profiles (R, E) | planned |
 | 3 | Persistence profile (P) | planned |
 | 4 | Query profile (Q) | planned |

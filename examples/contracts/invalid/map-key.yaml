@@ -1,12 +1,15 @@
 # expect: RIALTO-K006
 # capabilities: domain.entity, domain.value-object
+# A map key that is a value object, also one that wraps a scalar (K2.12).
 rialto: "1.0.0"
 info: {name: map-key, version: 1.0.0}
 types:
   Point: {kind: value, properties: {x: {type: int32}}}
+  ThingId: {kind: value, wraps: uuid}
   Thing:
     kind: entity
     identity: [id]
     properties:
       id: {type: uuid}
       labels: {type: "map<Point, string>"}
+      names: {type: "map<ThingId, string>"}

@@ -6,9 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-The first version, slice 0: the whole contract format 1.0.0 with its JSON Schema, the rules every generator follows,
-and the test contracts that check a tool against them. What each section means for generated code comes with the
-profile of its slice.
+The first version, built in slices. Slice 0: the whole contract format 1.0.0 with its JSON Schema, the rules every
+generator follows, and the test contracts that check a tool against them. What each section means for generated code
+comes with the profile of its slice: slice 1 brings domain and mapping.
 
 ### Added
 
@@ -35,8 +35,11 @@ profile of its slice.
   enums, discriminated unions, and `json` and `binary` for free-form and binary data.
 - Every number in a contract (`maxLength`, `maxItems`, `maxSize`, …) is a 32-bit signed integer, at most 2147483647,
   so every language can hold it.
-- The form of a type expression is checked by the tool, not by the JSON Schema (K1.7): an invalid one, such as
-  `list<list<int32>>` or `map<boolean, string>`, is `RIALTO-K006`, and a `binary` in a collection `RIALTO-P021`.
+- Type expressions follow a grammar in the contract format (K2.12), checked by the tool, not by the JSON Schema: an
+  invalid one, such as `list<list<int32>>`, `map<boolean, string>`, `decimal(2,3)`, `decimal(39,2)` or `list< string >`,
+  is `RIALTO-K006`, and a `binary` in a collection or without `maxSize` `RIALTO-P021`. The only space allowed is the
+  optional one after the comma of a map, and a `decimal(p,s)` has at most 38 digits.
+- A `pattern` is an ECMA-262 regular expression, which the JSON Schema checks (`format: regex`, `RIALTO-K002`).
 - A YAML contract uses only what JSON can express (K1.11): keys are strings, no anchors or aliases, and no tags
   beyond the YAML 1.2 core schema; anything else is `RIALTO-K001`.
 - A reference to a source the contract does not declare is `RIALTO-K004`, like any other unresolved name.
@@ -52,6 +55,25 @@ profile of its slice.
 - Standard diagnostic codes (K1.10): `RIALTO-K…` for the format, `RIALTO-S…` for sources and `RIALTO-P…` for the rules
   of the profiles. Every tool reports the same code for the same problem. The table lists every code already; the
   `P` rules come with their profiles.
+
+**Domain and mapping (slice 1)**
+
+- The [domain profile](spec/profiles/domain.md) (D1–D4): entities with a logical identity, value objects, enums,
+  unions and projections, owned and referenced relations, conditional and relative property rules, and shapes with
+  value providers. Its checks are `RIALTO-P001`, `RIALTO-P002`, `RIALTO-P012`, `RIALTO-P014`, `RIALTO-P038`,
+  `RIALTO-P046`, `RIALTO-P047`, `RIALTO-P048` and `RIALTO-P049`. A default fits its property all the way down (D3.1):
+  property by property, and as a member of its enum, also of an extensible one.
+- The [mapping profile](spec/profiles/mapping.md) (M1–M5): how a contract type corresponds to an API schema, in
+  which direction, with paths, presence flags, conversions, nested values and collections. A tool checks the coverage
+  of each mapping (`RIALTO-P025`), its presence flags (`RIALTO-P039`) and its enum members (`RIALTO-P050`).
+- `jsonschema` sources: a contract can map a type onto a schema in a JSON Schema document of its own (draft-07,
+  2019-09 or 2020-12, K1.14, `RIALTO-S008`), such as `label#/$defs/ShippingLabel`; `label#` is the whole document. A `$ref` is followed
+  only within the same document (K1.12, `RIALTO-S006`), and each key accepts references into sources of certain kinds
+  only (K1.13, `RIALTO-S007`).
+- The [Shipment example](examples/shipment/README.md): one application traced through all profiles, with its
+  OpenAPI, AsyncAPI and SQL documents, the same contract over several files, and the scenarios that the `Examples:`
+  line of each requirement group links to.
+- Test contracts for the domain and mapping profiles and for `jsonschema` sources.
 
 **Checking a tool**
 

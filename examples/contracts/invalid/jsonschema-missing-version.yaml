@@ -1,0 +1,6 @@
+# expect: RIALTO-K002
+# A jsonschema source needs version and status, as an openapi or asyncapi source does.
+rialto: "1.0.0"
+info: {name: jsonschema-missing-version, version: 1.0.0}
+sources:
+  label: {kind: jsonschema, path: ../support/label.schema.json}

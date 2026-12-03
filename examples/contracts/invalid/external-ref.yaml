@@ -1,0 +1,14 @@
+# expect: RIALTO-S006
+# capabilities: domain.value-object
+# The reference reaches a $ref to another document, which the tool does not read (K1.12).
+rialto: "1.0.0"
+info: {name: external-ref, version: 1.0.0}
+sources:
+  parcels: {kind: jsonschema, path: ../support/external-ref.schema.json, version: 1.0.0, status: current}
+types:
+  Address:
+    kind: value
+    properties:
+      street: {type: string}
+mappings:
+  - {source: parcels#/definitions/Address, target: Address, direction: toTarget}

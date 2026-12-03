@@ -1,0 +1,47 @@
+# expect: RIALTO-P025
+# capabilities: domain.entity, domain.relationship, domain.shape, domain.value-provider, lifecycle.create, mapping.collection, mapping.nested, mapping.nested.path
+# Paths into a list, into a reference, and to a property the child lacks (M2.10).
+rialto: "1.0.0"
+info: {name: mapping-path, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/mapping-paths.json, version: 1.0.0, status: current}
+types:
+  Loadout:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      attributes: {type: json}
+  Match:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      name: {type: string}
+      loadout: {type: Loadout, nullable: true, relation: owned}
+      loadouts: {type: list<Loadout>, relation: owned}
+      favourite: {type: Loadout, nullable: true, relation: reference}
+shapes:
+  CreateMatch:
+    source: Match
+    command: create
+    properties:
+      id: {role: application, provider: newMatchId}
+      name: {role: caller}
+      loadout: {role: caller, as: command, shape: CreateLoadout}
+      loadouts: {role: caller, as: command, shape: CreateLoadout}
+      favourite: {role: caller, as: identity}
+  CreateLoadout:
+    source: Loadout
+    command: create
+    properties:
+      id: {role: application, provider: newLoadoutId}
+      attributes: {role: caller}
+mappings:
+- source: api#/components/schemas/CreateMatch
+  target: CreateMatch
+  direction: toTarget
+  properties:
+    loadouts.attributes: {source: loadoutAttributes}
+    favourite.attributes: {source: loadoutAttributes}
+    loadout.colour: {source: loadoutAttributes}

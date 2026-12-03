@@ -22,10 +22,10 @@ void main() {
     });
 
     test('a reference to a requirement of a document of a later slice is accepted', () {
-      // The domain profile (prefix D) does not exist yet, so D9.1 may be named; core (prefix C) exists, so
+      // The REST profile (prefix R) does not exist yet, so R9.1 may be named; core (prefix C) exists, so
       // C99.1 may not.
-      expect(File('${repository.path}/spec/profiles/domain.md').existsSync(), isFalse);
-      write(repository, 'docs/later.md', '# Later\n\nSee D9.1 and C99.1.\n');
+      expect(File('${repository.path}/spec/profiles/rest.md').existsSync(), isFalse);
+      write(repository, 'docs/later.md', '# Later\n\nSee R9.1 and C99.1.\n');
 
       expect(errors(), ['docs/later.md: reference to unknown requirement C99.1']);
     });
@@ -104,6 +104,20 @@ void main() {
       expect(
         errors(),
         ["examples/contracts/invalid/unknown-key.yaml: expects undocumented diagnostic code 'RIALTO-K999'"],
+      );
+    });
+
+    test('every expected code is checked, not only the first', () {
+      edit(
+        repository,
+        'examples/contracts/invalid/unknown-key.yaml',
+        '# expect: RIALTO-K002\n',
+        '# expect: RIALTO-K002\n# expect: RIALTO-K997\n',
+      );
+
+      expect(
+        errors(),
+        ["examples/contracts/invalid/unknown-key.yaml: expects undocumented diagnostic code 'RIALTO-K997'"],
       );
     });
 

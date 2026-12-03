@@ -21,6 +21,23 @@ const requirementDocuments = {
   'S': 'spec/profiles/auth.md',
 };
 
+final _expectLine = RegExp(r'^# expect: (\S+)');
+
+/// The diagnostic codes an invalid test contract expects: one per `# expect:` line at its top, in order.
+List<String> expectedCodes(String testContract) {
+  final codes = <String>[];
+  for (final line in testContract.split('\n')) {
+    final match = _expectLine.firstMatch(line);
+    if (match == null) {
+      break;
+    }
+
+    codes.add(match.group(1)!);
+  }
+
+  return codes;
+}
+
 /// A checkout of the specification: where its documents and test contracts are.
 class SpecRepository {
   final Directory root;

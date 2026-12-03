@@ -1,0 +1,6 @@
+# expect: RIALTO-K002
+# A wrapper of binary, which has no JSON form to wrap (K2.12).
+rialto: "1.0.0"
+info: {name: wraps-binary, version: 1.0.0}
+types:
+  Photo: {kind: value, wraps: binary}

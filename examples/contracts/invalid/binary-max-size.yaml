@@ -1,0 +1,12 @@
+# expect: RIALTO-P021
+# capabilities: domain.entity
+rialto: "1.0.0"
+info: {name: binary-max-size, version: 1.0.0}
+types:
+  Thing:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      # A binary property declares maxSize, the largest number of bytes it accepts (K2.11).
+      scan: {type: binary}

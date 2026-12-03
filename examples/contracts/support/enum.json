@@ -1,0 +1,24 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "enum", "version": "1.0.0"},
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Thing": {
+        "type": "object",
+        "required": ["state", "priority"],
+        "properties": {
+          "state": {"type": "string", "enum": ["draft", "done"]},
+          "priority": {"type": "string"}
+        }
+      },
+      "Levelled": {
+        "type": "object",
+        "required": ["level"],
+        "properties": {
+          "level": {"type": "string", "enum": ["LOW", "HIGH", "OLD"]}
+        }
+      }
+    }
+  }
+}

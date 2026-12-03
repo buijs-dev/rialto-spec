@@ -1,0 +1,15 @@
+# expect: RIALTO-S002
+# capabilities: domain.entity
+rialto: "1.0.0"
+info: {name: jsonschema-unresolved, version: 1.0.0}
+sources:
+  label: {kind: jsonschema, path: ../support/label.schema.json, version: 1.2.0, status: current}
+types:
+  Shipment:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+mappings:
+  # The document loads, but it has no schema ReturnLabel.
+  - {source: Shipment, target: label#/$defs/ReturnLabel, direction: toTarget}

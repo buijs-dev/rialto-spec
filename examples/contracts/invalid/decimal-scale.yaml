@@ -1,0 +1,12 @@
+# expect: RIALTO-K006
+# capabilities: domain.entity
+# More digits after the point than in total (K2.12).
+rialto: "1.0.0"
+info: {name: decimal-scale, version: 1.0.0}
+types:
+  Thing:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      rate: {type: "decimal(2,3)"}

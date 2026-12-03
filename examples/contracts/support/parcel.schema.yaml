@@ -1,0 +1,6 @@
+# A JSON Schema in YAML whose root is the schema, without $schema: the 2020-12 dialect.
+type: object
+required: [reference]
+properties:
+  reference: {type: string}
+  weightGrams: {type: integer}

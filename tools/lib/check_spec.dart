@@ -45,7 +45,6 @@ final _requirementReference = RegExp(r'(?<![\w.#-])(' + requirementId + r')(?![\
 final _lowercaseKeyWord = RegExp(r'\b(must|shall|should|may)\b');
 final _mixedCaseKeyWord = RegExp(r'\b((?:MUST|SHALL|SHOULD) not)\b');
 final _diagnosticCode = RegExp(r'^RIALTO-[KSP]\d{3}$');
-final _expectedCode = RegExp(r'^# expect: (\S+)');
 final _binding = RegExp(r'\b(\w+)\s+(bindings?)\b|\b(bindings?)\b', caseSensitive: false);
 final _quotedBinding = RegExp(r'"bindings?"', caseSensitive: false);
 final _forbiddenName = RegExp(r'\b(Fabrio|StrataStaX)\b', caseSensitive: false);
@@ -130,11 +129,15 @@ class _SpecChecks {
     }
 
     for (final testContract in repository.invalidTestContracts) {
-      final expected = _expectedCode.firstMatch(testContract.readAsStringSync())?.group(1);
-      if (expected == null) {
+      final expected = expectedCodes(testContract.readAsStringSync());
+      if (expected.isEmpty) {
         _error(testContract, "missing '# expect: RIALTO-...' on first line");
-      } else if (!codes.contains(expected)) {
-        _error(testContract, "expects undocumented diagnostic code '$expected'");
+      }
+
+      for (final code in expected) {
+        if (!codes.contains(code)) {
+          _error(testContract, "expects undocumented diagnostic code '$code'");
+        }
       }
     }
   }

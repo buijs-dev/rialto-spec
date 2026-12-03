@@ -1,0 +1,28 @@
+# expect: RIALTO-P025
+# capabilities: domain.entity, mapping.direction.reverse, persistence.read
+# The wire version is the stored one, but the entity declares no stored version (M2.9).
+rialto: "1.0.0"
+info: {name: mapping-version, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/coverage.json, version: 1.0.0, status: current}
+  db: {kind: sql, path: ../support/coverage-migrations/*.sql, dialect: postgresql}
+types:
+  Thing:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      colour: {type: string}
+      note: {type: string, nullable: true}
+      size: {type: int32, nullable: true}
+storage:
+  Thing:
+    table: db#thing
+    storageKey: storage_id
+    columns: {id: public_id, colour: colour, note: note, size: size}
+mappings:
+- source: api#/components/schemas/Thing
+  target: Thing
+  direction: both
+  properties:
+    version: {version: stored}

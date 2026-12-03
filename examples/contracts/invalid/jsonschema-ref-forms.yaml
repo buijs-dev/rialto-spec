@@ -1,0 +1,19 @@
+# expect: RIALTO-S006
+# capabilities: domain.value-object
+# Each mapping reaches one form of $ref that a tool does not follow: the document's own $id, an anchor, a
+# $dynamicRef, a $id below the root through a local $ref, and a $ref to another document under not (K1.12).
+rialto: "1.0.0"
+info: {name: jsonschema-ref-forms, version: 1.0.0}
+sources:
+  forms: {kind: jsonschema, path: ../support/ref-forms.schema.json, version: 1.0.0, status: current}
+types:
+  Note:
+    kind: value
+    properties:
+      note: {type: string, nullable: true}
+mappings:
+  - {source: forms#/$defs/OwnId, target: Note, direction: toTarget}
+  - {source: forms#/$defs/Anchor, target: Note, direction: toTarget}
+  - {source: forms#/$defs/Dynamic, target: Note, direction: toTarget}
+  - {source: forms#/$defs/Embedded, target: Note, direction: toTarget}
+  - {source: forms#/$defs/InNot, target: Note, direction: toTarget}

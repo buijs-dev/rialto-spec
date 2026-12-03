@@ -1,0 +1,16 @@
+# capabilities: domain.entity
+# A schema that is only a $ref has the properties of the schema it points at; in draft-07 the required next to a
+# $ref does not count, so extra needs no coverage (M2.8).
+rialto: "1.0.0"
+info: {name: jsonschema-ref-root, version: 1.0.0}
+sources:
+  refs: {kind: jsonschema, path: ../support/ref-root.schema.json, version: 1.0.0, status: current}
+types:
+  Parcel:
+    kind: entity
+    identity: [reference]
+    properties:
+      reference: {type: string}
+mappings:
+  - {source: Parcel, target: refs#/definitions/Alias, direction: toTarget}
+  - {source: Parcel, target: refs#/definitions/Beside, direction: toTarget}

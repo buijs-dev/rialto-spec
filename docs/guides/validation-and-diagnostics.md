@@ -30,7 +30,7 @@ A tool checks a contract at several layers:
 | The document | One YAML or JSON document, a mapping at the top, and in YAML only what JSON can express (K1.11) | `RIALTO-K001` |
 | The format version | The `rialto` version is one the tool supports (K1.1, C5.7) | `RIALTO-K003` |
 | The JSON Schema | The structure: known keys, value types, required keys (K1.7, C5.8) | `RIALTO-K002` |
-| The format rules | References, names and type expressions, which the schema cannot see (K1.2, K1.3, K2.1) | `RIALTO-K004` to `RIALTO-K006` |
+| The format rules | References, names and type expressions, which the schema cannot see (K1.2, K1.3, K2.12) | `RIALTO-K004` to `RIALTO-K006` |
 | The sources | Declared source files and references into them (K1.2, K1.9) | `RIALTO-S001`, `RIALTO-S002` |
 | The profiles | The rules of each profile | `RIALTO-P001` and up |
 
@@ -149,7 +149,7 @@ From the rationale of the [contract format](../../spec/contract.md#rationale):
   JSON data model keeps them equivalent. A tag or a key that is not a string has no JSON form, so a tool would have to
   drop or change it; an alias makes a document whose meaning depends on expanding it, and one that can grow
   exponentially when it is.
-- **Type expressions checked by the tool, not the schema (K1.7, K2.1).** A schema pattern can only say that a type is
+- **Type expressions checked by the tool, not the schema (K1.7, K2.12).** A schema pattern can only say that a type is
   wrong; the tool can say why, with `RIALTO-K006` or `RIALTO-P021` at the property, and report the other findings of
   the contract in the same run.
 

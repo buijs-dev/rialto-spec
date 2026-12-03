@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://warehouse.example.com/schemas/ref-forms.schema.json",
+  "$defs": {
+    "Base": {
+      "$anchor": "base",
+      "type": "object",
+      "properties": {"note": {"type": "string"}}
+    },
+    "OwnId": {"$ref": "https://warehouse.example.com/schemas/ref-forms.schema.json#/$defs/Base"},
+    "Anchor": {"$ref": "#base"},
+    "Dynamic": {"$dynamicRef": "#base"},
+    "Embedded": {
+      "type": "object",
+      "properties": {"note": {"$ref": "#/$defs/EmbeddedNote"}}
+    },
+    "EmbeddedNote": {"$id": "note.schema.json", "type": "string"},
+    "InNot": {
+      "type": "object",
+      "properties": {"note": {"type": "string"}},
+      "not": {"$ref": "other.schema.json"}
+    }
+  }
+}

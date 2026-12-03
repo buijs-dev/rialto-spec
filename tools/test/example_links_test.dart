@@ -51,6 +51,20 @@ void main() {
     );
   });
 
+  test('an invalid test contract with several codes is an example of the group of each', () {
+    write(
+      repository,
+      'examples/contracts/invalid/two-codes.yaml',
+      '# expect: RIALTO-K004\n# expect: RIALTO-P039\nrialto: "1.0.0"\n',
+    );
+
+    writeExampleLinks(repository);
+
+    const link = '[`invalid/two-codes.yaml`](../../examples/contracts/invalid/two-codes.yaml)';
+    expect(read('spec/contract.md'), contains(link.replaceAll('../../', '../')));
+    expect(read('spec/profiles/mapping.md'), contains(link));
+  });
+
   test('a contract over several files is named by its directory', () {
     writeExampleLinks(repository);
 
@@ -79,22 +93,38 @@ void main() {
     expect(read('spec/contract.md'), contains('valid/fragments/'));
   });
 
-  test('a group without examples waits for the Shipment example while that is not there', () {
+  test('a scenario of the Shipment example is an example of the groups of the requirements it lists', () {
+    edit(repository, 'examples/shipment/README.md', '| S01 ', '| S99 a new scenario | the outcome | C2.1 |\n| S01 ');
+
     writeExampleLinks(repository);
 
     expect(
       read('spec/core.md'),
-      contains('## C2. Concepts and representations\n\nExamples: $pendingExamples.'),
+      contains(
+        '## C2. Concepts and representations\n\n'
+        'Examples: scenarios S59, S99 of the [Shipment example](../examples/shipment/README.md#6-scenarios).',
+      ),
     );
   });
 
-  test('a group without examples gets no line once the Shipment example is there', () {
-    write(repository, 'examples/shipment/README.md', '# Shipment\n');
+  test('the Examples line names the scenarios before the test contracts', () {
+    writeExampleLinks(repository);
+
+    expect(
+      read('spec/profiles/domain.md'),
+      contains(
+        'of the [Shipment example](../../examples/shipment/README.md#6-scenarios); '
+        'test contracts [`invalid/contradictory-property.yaml`](../../examples/contracts/invalid/contradictory-property.yaml)',
+      ),
+    );
+  });
+
+  test('a group without examples gets no line, and check_spec reports it', () {
+    edit(repository, 'examples/shipment/README.md', '| S59 ', '| X59 ');
 
     writeExampleLinks(repository);
 
-    expect(read('spec/core.md'), contains('## C2. Concepts and representations\n\n'));
-    expect(read('spec/core.md'), isNot(contains(pendingExamples)));
+    expect(read('spec/core.md'), contains('## C2. Concepts and representations\n\n- '));
     expect(
       checkSpec(repository).errors,
       contains('spec/core.md: C2 has no Examples line (run tools/bin/example_links.dart)'),

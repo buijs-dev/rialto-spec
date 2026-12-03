@@ -1,0 +1,27 @@
+# capabilities: domain.entity
+# Mappings onto schemas in JSON Schema documents of their own: one with a local $ref in an allOf, and one in a
+# draft-07 document that also has $refs to other documents, in parts no reference reaches (K1.12).
+rialto: "1.0.0"
+info: {name: jsonschema-source, version: 1.0.0}
+sources:
+  label: {kind: jsonschema, path: ../support/label.schema.json, version: 1.2.0, status: current}
+  parcels: {kind: jsonschema, path: ../support/external-ref.schema.json, version: 1.0.0, status: current}
+types:
+  Shipment:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      carrier: {type: string}
+  Parcel:
+    kind: entity
+    identity: [reference]
+    properties:
+      reference: {type: string}
+mappings:
+  - source: Shipment
+    target: label#/$defs/ShippingLabel
+    direction: toTarget
+    properties:
+      trackingCode: {source: id}
+  - {source: parcels#/definitions/Parcel, target: Parcel, direction: toTarget}

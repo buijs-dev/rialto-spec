@@ -52,7 +52,8 @@ may only narrow a form, for example by sending an `int64` as a string.
 
 ### Type expressions
 
-The `type` of a property is a type expression:
+The `type` of a property is a type expression, following the
+[rules for type expressions](../../spec/contract.md#types) of the specification (K2.12):
 
 | Expression | Meaning |
 |---|---|
@@ -60,12 +61,14 @@ The `type` of a property is a type expression:
 | `Shipment` | a type declared under `types`; a name starts with an uppercase letter |
 | `list<T>` | ordered elements |
 | `set<T>` | unique elements |
-| `map<K, V>` | `K` is `string`, `uuid`, `int32`, `int64`, `date` or an enum |
+| `map<K, V>` | `K` is `string`, `uuid`, `int32`, `int64`, `date` or an enum, not a value object |
 | `list<T?>`, `set<T?>`, `map<K, V?>` | the elements or values may be null |
 
 - **One level.** The element, key and value of a collection are a built-in type or a named type. Collections of
   collections are not supported in this version.
 - **Map keys.** A key is written as its JSON string form when it is used as an object key.
+- **Spaces.** Only after the comma of a map, and only one: `map<string, int32>` and `map<string,int32>` are the
+  same type. `list< string >` and `decimal(8, 3)` are rejected.
 - **Nullability.** A `?` belongs after a type argument only. Whether a property itself may be null is its own key,
   `nullable` (default false). Whether it may be absent is a property of a shape or operation, declared separately
   ([C3.1](../../spec/core.md#c3-presence-nullability-and-defaults)).
@@ -137,11 +140,16 @@ full list is in [Types](../../spec/contract.md#types).
 | Situation | What happens |
 |---|---|
 | A type names no declared type: `owner: {type: Person}` | `RIALTO-K004` ([`invalid/unknown-type.yaml`](../../examples/contracts/invalid/unknown-type.yaml)). |
-| A map key is a named type that is not an enum: `map<Point, string>` | `RIALTO-K006` ([`invalid/map-key.yaml`](../../examples/contracts/invalid/map-key.yaml)). |
+| A map key is a named type that is not an enum: `map<Point, string>`, also a wrapper such as `map<ThingId, string>` | `RIALTO-K006` ([`invalid/map-key.yaml`](../../examples/contracts/invalid/map-key.yaml)). |
 | A map key is a built-in type that is not allowed: `map<boolean, string>` | `RIALTO-K006`. |
-| A `decimal(p,s)` with more digits after the point than in total: `decimal(2,3)` | `RIALTO-K006`. |
+| A `decimal(p,s)` with more digits after the point than in total: `decimal(2,3)` | `RIALTO-K006` ([`invalid/decimal-scale.yaml`](../../examples/contracts/invalid/decimal-scale.yaml)). |
 | A collection of collections: `list<list<string>>` | `RIALTO-K006` ([`invalid/type-expression.yaml`](../../examples/contracts/invalid/type-expression.yaml)). |
 | A `?` on the type itself: `string?` | `RIALTO-K006`. Write `nullable: true`. |
+| A space inside a type expression other than after the comma of a map: `list< string >`, `decimal(8, 3)` | `RIALTO-K006` ([`invalid/type-expression-space.yaml`](../../examples/contracts/invalid/type-expression-space.yaml)). |
+| `decimal(0,0)` | `RIALTO-K006`: a decimal has at least one digit. |
+| `decimal(10)` or `decimal(010,2)` | `RIALTO-K006` ([`invalid/decimal-form.yaml`](../../examples/contracts/invalid/decimal-form.yaml)): the scale is always written, and neither number has a leading zero. A whole number is `decimal(10,0)`. |
+| `wraps: decimal(39,2)` on a value | `RIALTO-K006` ([`invalid/decimal-wraps.yaml`](../../examples/contracts/invalid/decimal-wraps.yaml)): `wraps` follows the same rules. |
+| `decimal(39,2)` | `RIALTO-K006` ([`invalid/decimal-precision.yaml`](../../examples/contracts/invalid/decimal-precision.yaml)): at most 38 digits. A plain `decimal` has no limit. |
 | A `binary` as an element or map value: `list<binary>`, `map<string, binary>` | `RIALTO-P021` (K2.11, [`invalid/binary-in-list.yaml`](../../examples/contracts/invalid/binary-in-list.yaml)). |
 | A `binary` without `maxSize`, as a query field, or in a type or shape an operation carries as JSON | `RIALTO-P021` (K2.11). |
 | An integer in the contract above 2147483647, such as `maxLength: 99999999999999` | The JSON Schema limits counts such as `minLength`, `maxLength`, `minItems`, `maxItems` and `maxSize` to 32-bit integers: `RIALTO-K002` ([`invalid/integer-overflow.yaml`](../../examples/contracts/invalid/integer-overflow.yaml)). |
@@ -177,6 +185,8 @@ From the [rationale](../../spec/contract.md#rationale) of the specification:
   than a string with JSON inside.
 - **Exact numbers (K2.1, K2.2).** Amounts of money and identifiers break silently when a JSON parser turns them into
   doubles. Rounding hides the error instead of reporting it.
+- **Decimals up to 38 digits (K2.12).** The largest precision the common SQL databases store, so a valid contract can
+  be stored on each of them. A plain `decimal` has no limit.
 - **Instant, offset, zone and local time are different types (K2.3, K2.4).** "09:00 in Amsterdam", "09:00+01:00" and
   "08:00Z" are different facts once daylight saving time or a meeting place changes. Converting implicitly loses the
   difference.
@@ -185,7 +195,7 @@ From the [rationale](../../spec/contract.md#rationale) of the specification:
 - **Unions with a discriminator (K2.8).** It is how OpenAPI (`oneOf` with `discriminator`) and most languages (sealed
   types) express alternatives; decoding by trial is ambiguous. The discriminator belongs to the union and the wire,
   not to the variants: in Kotlin and Dart the variant's class already is the distinction.
-- **Type expressions checked by the tool, not the schema (K1.7, K2.1).** A schema pattern can only say that a type is
+- **Type expressions checked by the tool, not the schema (K1.7, K2.12).** A schema pattern can only say that a type is
   wrong; the tool can say why, with `RIALTO-K006` or `RIALTO-P021` at the property, and report the other findings of
   the contract in the same run.
 
@@ -194,6 +204,7 @@ From the [rationale](../../spec/contract.md#rationale) of the specification:
 | Requirement | In short |
 |---|---|
 | [K2.1](../../spec/contract.md#k2-types) | Every scalar value exactly; `int64` and `decimal` never through binary floating point |
+| [K2.12](../../spec/contract.md#k2-types) | A type expression follows the rules for type expressions; otherwise `RIALTO-K006` |
 | [K2.2](../../spec/contract.md#k2-types) | A `decimal(p,s)` value that does not fit is rejected with `precision`, not rounded |
 | [K2.3](../../spec/contract.md#k2-types) | `instant` in UTC with `Z`; offset and zone kept; no conversion between them unless declared |
 | [K2.4](../../spec/contract.md#k2-types) | Local types to or from a point in time only with a declared time zone |

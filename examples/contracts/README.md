@@ -45,5 +45,14 @@ Each test contract that has a contract model names what it uses in a leading `# 
 model is read (a document that is not a mapping, an unknown key, an unsupported format version, a fragment that cannot
 be included) has no line: what it tests is common to all tooling.
 
-The test contracts here are those of the contract format (K) and core (C). The test contracts of each profile, and the
-runner's `--level` option over the conformance levels, follow with the slice of that profile and with slice 10.
+The line lists its entries separated by `, `. An entry has one of three forms:
+
+| Form | Meaning | Example |
+|---|---|---|
+| `<capability>` | a capability from a profile's table | `mapping.enum` |
+| `<concern>: <strategy>` | the strategy chosen for a concern | `update: merge-patch` |
+| `<capability> [<side>]` | a capability of one side: `server`, `client` or `view` | `rest.server [server]` |
+
+The test contracts here are those of the contract format (K), core (C), and the domain (D) and mapping (M) profiles. The
+test contracts of the other profiles, and the runner's `--level` option over the conformance levels, follow with the
+slice of that profile and with slice 10.

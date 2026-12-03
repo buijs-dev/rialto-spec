@@ -1,0 +1,15 @@
+# expect: RIALTO-P025
+# capabilities: domain.entity
+# The schema is only a $ref to one that requires reference, which nothing on the side of Shipment covers (M2.8).
+rialto: "1.0.0"
+info: {name: mapping-jsonschema-ref, version: 1.0.0}
+sources:
+  refs: {kind: jsonschema, path: ../support/ref-root.schema.json, version: 1.0.0, status: current}
+types:
+  Shipment:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+mappings:
+  - {source: Shipment, target: refs#/definitions/Alias, direction: toTarget}

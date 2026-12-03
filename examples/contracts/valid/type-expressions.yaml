@@ -1,0 +1,23 @@
+# capabilities: domain.entity
+# Every form of the type expression grammar (K2.12), with and without the optional space after the comma of a map.
+rialto: "1.0.0"
+info: {name: type-expressions, version: 1.0.0}
+types:
+  Colour: {kind: enum, members: [red, green]}
+  Mood: {kind: enum, members: [calm], extensible: true}
+  Thing:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      plain: {type: decimal}
+      exact: {type: "decimal(10,2)"}
+      widest: {type: "decimal(38,38)"}
+      whole: {type: "decimal(5,0)"}
+      tags: {type: "list<string?>"}
+      codes: {type: "set<int64>"}
+      counts: {type: "map<Colour, int32>"}
+      totals: {type: "map<Colour,int32>"}
+      notes: {type: "map<date, string?>"}
+      children: {type: "list<Colour>"}
+      moods: {type: "map<Mood, int32>"}

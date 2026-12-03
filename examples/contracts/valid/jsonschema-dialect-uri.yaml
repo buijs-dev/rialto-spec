@@ -1,0 +1,6 @@
+# capabilities: none
+# A draft-07 $schema written with https and without the empty fragment (K1.14).
+rialto: "1.0.0"
+info: {name: jsonschema-dialect-uri, version: 1.0.0}
+sources:
+  parcel: {kind: jsonschema, path: ../support/draft-07-https.schema.json, version: 1.0.0, status: current}
