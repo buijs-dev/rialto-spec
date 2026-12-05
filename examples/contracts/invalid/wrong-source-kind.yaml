@@ -1,0 +1,15 @@
+# expect: RIALTO-S007
+# capabilities: domain.entity
+# A mapping onto a table of an SQL source: a mapping accepts openapi, asyncapi and jsonschema sources (K1.13).
+rialto: "1.0.0"
+info: {name: wrong-source-kind, version: 1.0.0}
+sources:
+  db: {kind: sql, path: ../support/storage-joins.sql, dialect: postgresql}
+types:
+  Thing:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+mappings:
+  - {source: db#member, target: Thing, direction: toTarget}

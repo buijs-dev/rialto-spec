@@ -1,0 +1,26 @@
+# expect: RIALTO-P050
+# capabilities: domain.union, domain.value-object, mapping.union
+# Union mappings that leave discriminator values without a declared counterpart: equal values without variants, a
+# value of the source left out, and a value the target does not have (M3.10).
+rialto: "1.0.0"
+info: {name: mapping-union, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/union.json, version: 1.0.0, status: current}
+types:
+  Card: {kind: value, properties: {number: {type: string}}}
+  Invoice: {kind: value, properties: {reference: {type: string}}}
+  ByValue: {kind: union, discriminator: method, variants: {card: Card, invoice: Invoice}}
+  Partly: {kind: union, discriminator: method, variants: {card: Card, invoice: Invoice}}
+  Elsewhere: {kind: union, discriminator: method, variants: {card: Card, invoice: Invoice}}
+mappings:
+  - {source: api#/components/schemas/Card, target: Card, direction: toTarget}
+  - {source: api#/components/schemas/Invoice, target: Invoice, direction: toTarget}
+  - {source: api#/components/schemas/Payment, target: ByValue, direction: toTarget}
+  - source: api#/components/schemas/Payment
+    target: Partly
+    direction: toTarget
+    variants: {card: card}
+  - source: api#/components/schemas/Payment
+    target: Elsewhere
+    direction: toTarget
+    variants: {card: card, invoice: bill}

@@ -53,9 +53,9 @@ and the contract selects one explicitly:
 
 A generator supports a subset and rejects a contract that selects a strategy it does not support. 
 A framework may be opinionated: support only cursor pagination, for instance, and write that choice 
-into the contracts its tooling produces. The specification stays open; every contract stays unambiguous.
+into the contracts its tooling produces. The specification stays open. Every contract stays unambiguous.
 
-*Why:* an opinionated specification excludes valid architectures; an implicit choice breaks interoperability. 
+*Why:* an opinionated specification excludes valid architectures. An implicit choice breaks interoperability. 
 Explicit, closed choices avoid both.
 
 ### Separation of generated and authored code
@@ -101,7 +101,7 @@ back to an equivalent contract (C8.1, C8.2).
 
 This mirrors the model of OpenAPI and openapi-generator: one contract, several generators, each producing code in its own style. 
 It is an analogy, not a dependency: a generator need not use openapi-generator.
-The contract is the exchange format between all components; each may use its own internal representation.
+The contract is the exchange format between all components. Each may use its own internal representation.
 
 ## Parts of the specification
 
@@ -109,13 +109,13 @@ The contract is the exchange format between all components; each may use its own
 |-------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [Contract](contract.md) | the document format, type system and references; formalized in a [JSON Schema](contract-1.0.0.schema.json)                                                                                                                                                                                                                                                                                                                                                  |
 | [Core](core.md)         | terminology and the rules every generator follows                                                                                                                                                                                                                                                                                                                                                                                                         |
-| Profiles                | the meaning of each contract section and what generated code for that layer must do: domain, REST, mapping, persistence, query, errors, lifecycle, versioning, events, auth, presentation |
+| Profiles                | the meaning of each contract section and what generated code for that layer must do: [domain](profiles/domain.md), REST, [mapping](profiles/mapping.md), persistence, query, errors, lifecycle, versioning, events, auth, presentation |
 | Generators                  | what a generator for one stack may choose, and what it must document                                                                                                                                                                                                                                                                                                                                                                                   |
 
 Profiles are independent: a mapper generator implements only the mapping profile and ignores the other sections. 
 The Shipment example shows one contract across all profiles.
 
-The profiles, Generators and the Shipment example are not published yet: the specification is built towards 1.0.0 in slices, and each slice adds its profile (see the [README](../README.md#status)).
+The domain and mapping profiles and the Shipment example are published. The other profiles and Generators follow in later slices (see the [README](../README.md#status)).
 
 ## Ownership
 
@@ -132,6 +132,7 @@ The profiles, Generators and the Shipment example are not published yet: the spe
 |------------------------------------------------|--------------------------------------------------------------|
 | REST wire format                               | the OpenAPI documents the contract references                |
 | event channels and messages                    | the AsyncAPI documents the contract references               |
+| shared schemas without an API around them     | the JSON Schema documents the contract references            |
 | database shape                                 | the SQL schema the contract references                       |
 | meaning, correspondence, ownership, strategies | the Rialto contract                                          |
 | invariants and business decisions              | authored application code                                    |
@@ -141,7 +142,7 @@ A generator reports contradictions between these sources and never lets one sile
 A contract can reference several versions of an API (for example `apiV1` and `apiV2`), 
 each mapped to the same domain, so layers evolve independently.
 
-*Why:* OpenAPI and SQL already have mature tooling; Rialto adds what they cannot express: how their 
+*Why:* OpenAPI and SQL already have mature tooling. Rialto adds what they cannot express: how their 
 elements correspond to each other and to the domain.
 
 ## Scope of version 1
@@ -149,7 +150,7 @@ Version 1 covers one contract that generates, through Rialto tooling and the ref
 a complete application: REST backend with storage, search and lists, events, forms and errors in a frontend.
 The specification must stay implementable by other generators.
 The [tooling and reference generator](../docs/tooling.md) implement every profile except the
-presentation profile on the JVM; the presentation profile (views and forms) is implemented in Flutter.
+presentation profile on the JVM. The presentation profile (views and forms) is implemented in Flutter.
 
 | Area | Status |
 |---|---|
@@ -163,12 +164,12 @@ presentation profile on the JVM; the presentation profile (views and forms) is i
 - Frameworks, class libraries, base classes or runtime libraries for any platform.
 - Business logic, authorization rules or workflows.
 - A database engine, ORM, DI container or UI widget set.
-- Tokens and localization formats: views reference them; their format belongs to the application's design tooling.
+- Tokens and localization formats: views reference them. Their format belongs to the application's design tooling.
 - Build tool integration, package names and directory layout: these belong to the generator configuration.
 
 Not in version 1, and open for a later version:
 - Push notifications to apps that are not running (Web Push, [RFC 8030](https://www.rfc-editor.org/rfc/rfc8030), and platform push services).
 - Other API styles than REST over HTTP, such as GraphQL and gRPC.
 - Storage other than relational databases, such as document stores.
-- Event data in other formats than JSON, such as Avro or Protocol Buffers.
+- Event data and schemas in other formats than JSON and JSON Schema, such as Avro or Protocol Buffers.
 - Generating OpenAPI, AsyncAPI and SQL documents from the contract.

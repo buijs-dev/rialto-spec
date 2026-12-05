@@ -1,0 +1,51 @@
+# capabilities: domain.value-object, mapping.direction.reverse, mapping.enum, mapping.nested, mapping.nested.path
+# Enum members correspond only as members declares: a closed enum with equal names, an open string kept as is in an
+# extensible enum, a closed wire enum whose other members fall back, a contract string that falls back, and the same
+# through a path key (M3.5).
+rialto: "1.0.0"
+info: {name: mapping-enum, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/enum.json, version: 1.0.0, status: current}
+types:
+  State: {kind: enum, members: [draft, done]}
+  Priority: {kind: enum, members: [standard, express], extensible: true}
+  Level: {kind: enum, members: [low, high]}
+  Thing:
+    kind: value
+    properties:
+      state: {type: State}
+      priority: {type: Priority}
+  Item:
+    kind: value
+    properties:
+      level: {type: Level}
+  Tagged:
+    kind: value
+    properties:
+      level: {type: string}
+  Holder:
+    kind: value
+    properties:
+      inner: {type: Item}
+mappings:
+  - source: api#/components/schemas/Thing
+    target: Thing
+    direction: both
+    properties:
+      state: {members: {draft: draft, done: done}}
+      priority: {members: {standard: standard, express: express}, unknown: keep}
+  - source: api#/components/schemas/Levelled
+    target: Item
+    direction: toTarget
+    properties:
+      level: {members: {LOW: low, HIGH: high}, fallback: low}
+  - source: Tagged
+    target: Item
+    direction: toTarget
+    properties:
+      level: {members: {low: low, high: high}, fallback: low}
+  - source: api#/components/schemas/Levelled
+    target: Holder
+    direction: toTarget
+    properties:
+      inner.level: {source: level, members: {LOW: low, HIGH: high}, fallback: low}

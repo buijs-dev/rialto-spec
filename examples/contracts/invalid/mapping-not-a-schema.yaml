@@ -1,0 +1,13 @@
+# expect: RIALTO-S007
+# capabilities: domain.value-object
+# Mapping sides that resolve in an OpenAPI document but are not a schema under #/components/schemas: the root and a
+# path item (K1.13).
+rialto: "1.0.0"
+info: {name: mapping-not-a-schema, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/coverage.json, version: 1.0.0, status: current}
+types:
+  Empty: {kind: value}
+mappings:
+  - {source: "api#", target: Empty, direction: toTarget}
+  - {source: "api#/paths/~1things~1{thingId}", target: Empty, direction: toTarget}

@@ -1,0 +1,19 @@
+# expect: RIALTO-P014
+# capabilities: domain.entity, domain.shape, domain.shape.partial, lifecycle.update.merge-patch, update: merge-patch
+rialto: "1.0.0"
+info: {name: shape-constraint, version: 1.0.0}
+types:
+  Thing:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      note: {type: string, maxLength: 100}
+shapes:
+  PatchThing:
+    source: Thing
+    command: update
+    strategy: merge-patch
+    partial: true
+    properties:
+      note: {role: caller, maxLength: 280}

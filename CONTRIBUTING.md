@@ -71,6 +71,7 @@ Write a requirement as a list item starting with its identifier:
 - No history, no references to earlier projects or specific runtime libraries.
 - Write "and" or "or" instead of a slash; use a list or table for more than three items.
 - Add a MUST NOT only for a pitfall the positive rule does not already exclude.
+- One rule per sentence. Start a new sentence instead of joining two with a semicolon, and add a contrast ("X, not Y") only when a reader would otherwise assume Y.
 - Use "binding" only as field binding, operation binding or protocol binding (as CloudEvents defines it).
 - Implementation status and known gaps belong in the implementation's repository.
 - Every requirement group shows its use: a line `Examples:` under its heading links to the Shipment scenarios and test contracts that exercise it. Run `dart run tools/bin/example_links.dart` after adding a scenario or test contract.

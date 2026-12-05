@@ -1,0 +1,7 @@
+# expect: RIALTO-S008
+# capabilities: none
+# A $schema that is not draft-07, 2019-09 or 2020-12 (K1.14).
+rialto: "1.0.0"
+info: {name: jsonschema-dialect, version: 1.0.0}
+sources:
+  parcel: {kind: jsonschema, path: ../support/unknown-dialect.schema.json, version: 1.0.0, status: current}

@@ -1,0 +1,29 @@
+# expect: RIALTO-P025
+# capabilities: domain.entity, persistence.optimistic-concurrency, persistence.read
+# The view requires a hue that the type does not have, and the mapping names a property that neither side has (M2.8).
+rialto: "1.0.0"
+info: {name: mapping-coverage, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/coverage.json, version: 1.0.0, status: current}
+  db: {kind: sql, path: ../support/coverage-migrations/*.sql, dialect: postgresql}
+types:
+  Thing:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      colour: {type: string}
+      note: {type: string, nullable: true}
+      size: {type: int32, nullable: true}
+storage:
+  Thing:
+    table: db#thing
+    storageKey: storage_id
+    version: version
+    columns: {id: public_id, colour: colour, note: note, size: size}
+mappings:
+- source: api#/components/schemas/ThingView
+  target: Thing
+  direction: toSource
+  properties:
+    shade: {source: colour}

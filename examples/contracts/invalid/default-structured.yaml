@@ -1,0 +1,17 @@
+# expect: RIALTO-P047
+# capabilities: domain.entity, domain.value-object
+# A structured default fits property by property (D3.1): x is an int32, not a string.
+rialto: "1.0.0"
+info: {name: default-structured, version: 1.0.0}
+types:
+  Point:
+    kind: value
+    properties:
+      x: {type: int32}
+      y: {type: int32}
+  Thing:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      origin: {type: Point, default: {value: {x: "zero", y: 0}, phase: decode}}

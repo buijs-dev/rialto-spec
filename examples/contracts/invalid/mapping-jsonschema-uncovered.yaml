@@ -1,0 +1,19 @@
+# expect: RIALTO-P025
+# capabilities: domain.entity
+# The schema requires carrier, which neither a property of Shipment nor a source covers (M2.8).
+rialto: "1.0.0"
+info: {name: mapping-jsonschema-uncovered, version: 1.0.0}
+sources:
+  label: {kind: jsonschema, path: ../support/label.schema.json, version: 1.2.0, status: current}
+types:
+  Shipment:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+mappings:
+  - source: Shipment
+    target: label#/$defs/ShippingLabel
+    direction: toTarget
+    properties:
+      trackingCode: {source: id}

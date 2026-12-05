@@ -1,0 +1,41 @@
+# expect: RIALTO-K002
+# A path key of three names, and a path key without source (M2.10).
+rialto: "1.0.0"
+info: {name: mapping-path-schema, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/mapping-paths.json, version: 1.0.0, status: current}
+types:
+  Loadout:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      attributes: {type: json}
+  Match:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      name: {type: string}
+      loadout: {type: Loadout, nullable: true, relation: owned}
+shapes:
+  CreateMatch:
+    source: Match
+    command: create
+    properties:
+      id: {role: application, provider: newMatchId}
+      name: {role: caller}
+      loadout: {role: caller, as: command, shape: CreateLoadout}
+  CreateLoadout:
+    source: Loadout
+    command: create
+    properties:
+      id: {role: application, provider: newLoadoutId}
+      attributes: {role: caller}
+mappings:
+- source: api#/components/schemas/CreateMatch
+  target: CreateMatch
+  direction: toTarget
+  properties:
+    loadout.attributes.extra: {source: loadoutAttributes}
+    loadout.id: {custom: true}

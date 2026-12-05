@@ -1,0 +1,178 @@
+# Mapping profile
+
+Status: Profile of Specification 1.0.0-rc.1. Requirements use the prefix M and follow the [core](../core.md) conventions.
+
+## Purpose
+
+A mapper converts a value of one representation (the source) into a new value of another (the target), following the declared correspondence and conversions. Typical pairs are a transport DTO and a domain type. A mapper does not load relationships, call business logic, authorize or update an existing object in place.
+
+## Example
+
+From [shipment.rialto.yaml](../../examples/shipment/shipment.rialto.yaml), shortened:
+
+```yaml
+mappings:
+- source: api#/components/schemas/Shipment
+  target: Shipment
+  direction: both
+  properties:
+    state:
+      members: {draft: draft, approved: approved, rejected: rejected}
+    note:
+      source: deliveryNote
+    createdAt:
+      converter:
+        toTarget: parseShipmentInstant
+        toSource: formatShipmentInstant
+        nulls: pass
+        scope: whole
+  ignore:
+  - legacyReference
+```
+
+One entry maps the API's `Shipment` and the contract's `Shipment` in both directions. Each key names a property of the target. `note` comes from `deliveryNote`, and the other way round. `state` declares its members: equal names alone never make two members correspond. `createdAt` passes through two authored converters. Properties with the same name on both sides, such as `id`, correspond without an entry. `legacyReference` is ignored.
+
+## Terms
+
+| Term | Meaning |
+|---|---|
+| Mapping pair | Two representations that a mapping relates, in one or both directions. |
+| Target coverage | For each required target property, the rule that supplies its value: a source property, a converter, a custom mapping, or a default valid in its phase. |
+| Conversion | A structural change of representation, such as an integer width check, an enum correspondence or wrapper construction. Never a business transition. |
+| Guarded conversion | A conversion that checks range or null at execution and can fail, such as int64 → int32. |
+| External converter | An authored function that the contract references by name. The mapper calls it but does not own it. |
+| Custom mapping | A seam where authored code supplies selected target values. Ignoring a source property supplies nothing. |
+| Whole-value and element conversion | Conversion of a collection as a whole, and conversion of each element. Separate policies. |
+
+## Contract
+
+`mappings` is a list. Each entry:
+
+| Key | Required | Meaning |
+|---|---|---|
+| `source`, `target` | yes | references to two representations: contract types or shapes, or external schemas: schemas in an `openapi`, `asyncapi` or `jsonschema` source, such as `api#/components/schemas/Shipment` |
+| `direction` | yes | `toTarget`, `toSource` or `both` |
+| `properties` | no | per property of the target: `source`, `converter` and `custom: true` (M2.8), `version: stored` (M2.9) or `presence: <property>` (M3.11). A key MAY be a path into a child (M2.10) |
+| `ignore` | no | properties to leave out, of either side |
+| `variants` | no | for unions: source discriminator value → target discriminator value |
+
+A key always names a property of the target, and `source` a path on the source side. `direction` only says which way the values go. With `colour: {source: hue}`, a `toTarget` mapping copies `hue` to `colour`, a `toSource` mapping copies `colour` to `hue`, and a `both` mapping does both.
+
+For a property `as: [identity, command]` (L1.7), `source` names the path of each form: `source: {identity: <path>, command: <path>}`.
+
+A converter is declared as `converter: {toTarget: <name>, toSource: <name>, nulls: pass | skip, scope: whole | element}`. Enum members are declared as `members: {<source>: <target>}`, with `fallback: <member>` or `unknown: keep` for other values (M3.5). A collection can declare `nullAs: empty` to turn null into empty, and a set or map `onDuplicate: reject | keepFirst` (default `reject`, M4.5).
+
+Within one entry, properties with the same name on both sides correspond. Names never match across entries.
+
+## Capabilities
+
+The baseline is a one-direction mapping of record-like types with scalar properties. M1.2 and M1.3 always apply.
+
+| Identifier | Capability | Prerequisites | Requirements |
+|---|---|---|---|
+| `mapping.direction.reverse` | the reverse direction of a pair | — | M2.4 |
+| `mapping.partial` | partial inputs (absent, null, value) | — | M3.2 |
+| `mapping.nested` | nested types | — | M4.1, M4.2 |
+| `mapping.nested.path` | a property of a nested child or value object mapped from a property of the parent | — | M2.10 |
+| `mapping.presence` | a flag that tells whether a property was present in the input | mapping.partial | M3.11 |
+| `mapping.collection` | ordered collections | — | M4.3, M4.4 |
+| `mapping.collection.set` | sets and maps | mapping.collection | M4.5 |
+| `mapping.enum` | enum correspondence | — | M3.5 |
+| `mapping.union` | unions | — | M3.10 |
+| `mapping.wrapper` | value-object wrappers | — | M3.6 |
+| `mapping.converter.external` | external converters | — | M3.7, M3.8, M3.9 |
+| `mapping.custom` | custom mappings | — | M2.5, M2.6 |
+| `mapping.configuration.layered` | mapping rules from several configuration layers | — | M1.5 |
+
+## Requirements
+
+### M1. Selection
+
+Examples: test contracts [`invalid/mapping-coverage.yaml`](../../examples/contracts/invalid/mapping-coverage.yaml), [`invalid/mapping-jsonschema-ref.yaml`](../../examples/contracts/invalid/mapping-jsonschema-ref.yaml), [`invalid/mapping-jsonschema-uncovered.yaml`](../../examples/contracts/invalid/mapping-jsonschema-uncovered.yaml), [`invalid/mapping-path.yaml`](../../examples/contracts/invalid/mapping-path.yaml), [`invalid/mapping-presence-sides.yaml`](../../examples/contracts/invalid/mapping-presence-sides.yaml), [`invalid/mapping-version.yaml`](../../examples/contracts/invalid/mapping-version.yaml), [`valid/starter.yaml`](../../examples/contracts/valid/starter.yaml).
+
+- **M1.1** A mapping MUST name its source, target and direction. Matching names alone MUST NOT create a mapping pair.
+- **M1.2** A generator MUST reject, with an actionable diagnostic, an unsupported type, capability or construction mode. It MUST NOT ignore an unknown property path or conflicting rules.
+- **M1.3** A generator MUST reject a mapping that needs a capability whose prerequisite it lacks.
+- **M1.4** A generator MUST document how target types are constructed, and which checks it performs and which it leaves to the compiler. A check left to the compiler MUST NOT be presented as verified.
+- **M1.5** When mapping rules come from several layers, the effective rules MUST follow C5.9 and C5.10. A lower-priority inferred rule MUST NOT override a higher-priority explicit rule.
+
+### M2. Correspondence and coverage
+
+Examples: scenarios S01, S04, S15, S39 of the [Shipment example](../../examples/shipment/README.md#6-scenarios); test contracts [`invalid/mapping-coverage.yaml`](../../examples/contracts/invalid/mapping-coverage.yaml), [`invalid/mapping-jsonschema-ref.yaml`](../../examples/contracts/invalid/mapping-jsonschema-ref.yaml), [`invalid/mapping-jsonschema-uncovered.yaml`](../../examples/contracts/invalid/mapping-jsonschema-uncovered.yaml), [`invalid/mapping-path.yaml`](../../examples/contracts/invalid/mapping-path.yaml), [`invalid/mapping-presence-sides.yaml`](../../examples/contracts/invalid/mapping-presence-sides.yaml), [`invalid/mapping-version.yaml`](../../examples/contracts/invalid/mapping-version.yaml), [`valid/jsonschema-root.yaml`](../../examples/contracts/valid/jsonschema-root.yaml), [`valid/jsonschema-source.yaml`](../../examples/contracts/valid/jsonschema-source.yaml), [`valid/mapping-paths.yaml`](../../examples/contracts/valid/mapping-paths.yaml), [`valid/starter.yaml`](../../examples/contracts/valid/starter.yaml).
+
+- **M2.1** A generator MUST determine target coverage for every required target property it can inspect, and MUST reject a property without coverage or with competing sources. Coverage left to the compiler MUST be identified as such (M1.4).
+- **M2.2** Ignoring a source property MUST NOT count as coverage of a target property.
+- **M2.3** A mapped property MUST get its value from the rule resolved for the selected direction, never from an unrelated property with the same name. Renaming MUST NOT change the value.
+- **M2.4** Each direction of a mapping MUST resolve its own coverage, converters, ignored properties and custom mappings. A forward mapping MUST NOT imply a reverse, nor an inverse of a lossy conversion.
+- **M2.5** A missing custom implementation MUST make generation or compilation fail. Generated code MUST NOT contain a fallback implementation.
+- **M2.6** Generated code MUST call the custom mapping and treat its result like any other mapped value.
+- **M2.7** Mapping MUST NOT mutate its source, access storage or network, or execute workflow transitions.
+- **M2.8** A tool that validates a contract MUST check each mapping entry in each direction it declares, as follows (`RIALTO-P025`). In each direction, the input is the side the values come from and the output the side they go to.
+  - Each key under `properties`, or the first name of a path key (M2.10), MUST be a property of the target. There are two exceptions:
+    - with `custom: true` in a `toSource` or `both` entry, the key MAY be a property that only the source has;
+    - with `version: stored`, the key MUST be a property of the external side, and declares nothing else (M2.9).
+
+    Each `source` MUST start with a property of the source. Each `ignore` MUST name a property of either side.
+  - Each required property of the output MUST be covered, by one of:
+    - the entry that produces it: toward the target its key or a path under it, toward the source its `source`, or its key when it has no `source`. A `presence` entry counts only toward the target;
+    - `custom: true` or `version: stored` on its name;
+    - a property of the input with the same name that is not ignored.
+  - A property is required when an external schema lists it in `required`, or when a contract entity, value or projection declares it without `nullable` and without `default`. In a mapping of a union variant, the variant's constant covers the discriminator (M3.10). Generators check the coverage of shapes, unions and nested values (M2.1).
+  - The properties and `required` of an external schema include those of each schema in its `allOf` and of the schema its `$ref` points at, and so on down. In draft-07, OpenAPI 3.0 and AsyncAPI, keywords next to a `$ref` do not count. `anyOf`, `oneOf`, `not`, `if`, `then` and `else` add nothing.
+- **M2.9** `version: stored` maps a property of an external schema to the stored version of the entity on the other side (`storage.<type>.version`, P5.6). That side is the entity, or a shape or projection with the entity as `source`. Toward the API the property carries the version. Toward the contract it is read only as the precondition token (R4.5), because the version is not a property of the type. The entity MUST declare `storage.<type>.version` (`RIALTO-P025`).
+- **M2.10** A key under `properties` MAY be a path `<p>.<q>`, such as `loadout.attributes: {source: loadoutAttributes}`. The target is a contract type, and `<p>` is one of its properties, also of a projection (M2.8). It is not a collection, and it is an owned child (`relation: owned`) or a value object with properties. `<q>` is a property of its type (`RIALTO-P025`). The key has exactly two names and MUST declare `source` (`RIALTO-K002`). The entries under `<p>` cover it (M2.8). Generators check the coverage of its other properties (M2.1).
+  - Toward `<p>`: when every input is absent, `<p>` is absent, so a partial update leaves it unchanged (M3.2). When no input holds a value and one is null, a nullable `<p>` is null. Otherwise the mapper builds `<p>` from the entries, or updates it in a partial update.
+  - Toward the other side: each entry reads `<q>` of `<p>`. When `<p>` is absent, each entry is absent (M3.2). When `<p>` is null, each entry is null, and fails when its side does not allow null (M3.4).
+
+### M3. Presence and conversions
+
+Examples: scenarios S02, S03, S11, S13, S27, S28, S39 of the [Shipment example](../../examples/shipment/README.md#6-scenarios); test contracts [`invalid/mapping-enum.yaml`](../../examples/contracts/invalid/mapping-enum.yaml), [`invalid/mapping-presence-sides.yaml`](../../examples/contracts/invalid/mapping-presence-sides.yaml), [`invalid/mapping-presence.yaml`](../../examples/contracts/invalid/mapping-presence.yaml), [`invalid/mapping-union.yaml`](../../examples/contracts/invalid/mapping-union.yaml), [`valid/mapping-paths.yaml`](../../examples/contracts/valid/mapping-paths.yaml).
+
+- **M3.1** A generator MUST document the supported scalar conversions, their range, format and null rules, and for each narrowing conversion whether it rejects it or guards it at execution.
+- **M3.2** Partial mapping MUST preserve absent, present-null and present-value. Present-null stays null, fails on the target constraint, or follows a normalization policy selected for that property. It MUST NOT become absent or a business default.
+- **M3.3** A generator MUST reject a conversion that is impossible, or lossy without a declared policy. A nullable source mapped to a non-null target MAY use a runtime guard.
+- **M3.4** A guarded conversion MUST fail when the input is malformed, out of range, or null for a required target. It MUST NOT truncate, wrap around or substitute a default.
+- **M3.5** An enum property mapped without `converter` or `custom` relates members only as its `members` declare. Equal names never make two members correspond. Ordinal position MUST NOT be used. A tool MUST reject an enum mapping that breaks the rules below, or whose `members` name a member that a side does not have (`RIALTO-P050`).
+  - The rules apply to the property where a key or a `source` path ends, also through a path (M2.10).
+  - A side is closed when it is a closed enum or a `string` schema with `enum`. It is open when it is an extensible enum, a contract `string`, or a `string` schema without `enum`.
+  - A closed input MUST list each member in `members`, or cover the rest with `fallback`.
+  - An open input MUST declare what other values become: `fallback: <member>`, or `unknown: keep` when the output is open too. `unknown: keep` keeps the value as it is.
+  - In a `both` mapping, `members` MUST be one-to-one, `fallback` applies toward the target only, and a closed source MUST NOT have an open target.
+- **M3.6** When an authored value-object invariant rejects a value, the mapping MUST fail instead of producing a value.
+- **M3.7** A generator MUST document how an external converter name resolves to a callable, and the accepted callable shapes.
+- **M3.8** An external converter MUST resolve to a callable with the declared direction and scope. An incompatible or ambiguous converter MUST be rejected by the generator or the compiler.
+- **M3.9** The mapper MUST apply the converter's declared null and scope policy, enforce the target's constraints on its result, and propagate its failure without swallowing or retrying it.
+  - `nulls: skip` passes null on as null without calling the converter. `nulls: pass` calls the converter with null too. The default is `skip`.
+  - `scope: element` calls the converter for each element of a list or set, and for each value of a map. `scope: whole` calls it once, with the whole value. The default is `element` for a collection and `whole` otherwise.
+- **M3.10** A union is mapped variant by variant. The entry declares `variants`, from each discriminator value of the source to one of the target, and each pair of variants has its own mapping. Equal values never correspond by themselves. A tool MUST reject a union mapping without `variants`, with a value of the source left out, or with a value a side does not have (`RIALTO-P050`).
+- **M3.11** `presence: <property>` sets a boolean flag from what the input held, such as `scoreSet: {presence: score}`. The flag is true when `<property>` was present in the input, with a value or null, and false when it was absent (C3.1). The entry MUST declare `toTarget` or `both`. The key MUST be a non-nullable `boolean` property of the target, and `<property>` a property of the source. The source MUST keep presence, so it is an external schema or a partial shape (D4.5). The entry declares nothing else. It covers the flag toward the target (M2.8) and produces nothing toward the source (`RIALTO-P039`).
+
+### M4. Nested values and collections
+
+Examples: scenarios S39, S88 of the [Shipment example](../../examples/shipment/README.md#6-scenarios).
+
+- **M4.1** Nested mapping MUST use the nested mapping for the same direction. An unsupported recursive type MUST be diagnosed instead of generating without bound.
+- **M4.2** Nested mapping MUST preserve presence and null, and report a nested failure with its property path. A cyclic value MUST follow a declared cycle policy or fail.
+- **M4.3** Ordered collection mapping MUST preserve order and count. Storage keeps the order of a stored `list<T>` as declared (P4.13): `order` keeps the submitted order, `orderBy` sorts by the data. A null and an empty collection MUST stay distinct unless `nullAs: empty` is declared.
+- **M4.4** A failing element MUST be reported with its index or key and MUST NOT be dropped.
+- **M4.5** Mapping to a set or map MUST use the declared duplicate policy; without `onDuplicate` it is `reject`. Constructing the target collection MUST NOT collapse duplicates or overwrite keys implicitly.
+
+### M5. Failures and output
+
+Examples: scenarios S62 of the [Shipment example](../../examples/shipment/README.md#6-scenarios).
+
+- **M5.1** A generator MUST document how execution failures are represented, the property path syntax, and which runtime helpers generated code uses.
+- **M5.2** A mapping failure MUST identify the mapping, its direction and, where available, the property path, index or key. It MUST NOT require serializing the whole source. A failed construction MUST NOT return a partially populated target.
+- **M5.3** When a whole mapper is replaced by authored code, the generator MUST disable the generated registration and preserve authored converters and custom mappings.
+- **M5.4** Generated mappers MUST run with only their declared runtime dependencies, without reflection-based discovery or the generator.
+
+## Rationale
+
+- **No implicit null-to-empty or list-to-set (M4.3, M4.5).** Both lose information: "unknown" becomes "none", and duplicates vanish. Select the policy explicitly where it is intended.
+- **A key names the target, whatever the direction (M2.8).** One entry then serves both directions of a pair. A key that followed the direction would name the other side in a `toSource` mapping, so a `both` mapping would need every pair twice. `source` names a side of the mapping. It does not say where a value comes from.
+- **Reverse is never implied (M2.4).** A forward mapping can be lossy (int64 → int32, ignored properties). An inverse must be declared and checked on its own.
+- **Ignore is not coverage (M2.2).** Otherwise, a required target property silently gets a language default.
+- **Presence as a flag (M3.11).** A domain command often needs to know whether a field was sent, also when it was sent as null. A flag in the mapping states that once, instead of in every handler.
+- **Paths into a child (M2.10).** A flat wire object that becomes a nested child is a structural change. A converter for it hides the mapping from coverage and from the reverse direction.
+- **Converters are referenced by name (M3.7).** The contract stays language-neutral. Each generator resolves the name to a function.
+- **Fail rather than truncate (M3.4).** A silently wrapped integer is a data corruption bug that surfaces far from its cause.

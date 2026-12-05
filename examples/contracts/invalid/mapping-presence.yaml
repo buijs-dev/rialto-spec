@@ -1,0 +1,49 @@
+# expect: RIALTO-P039
+# capabilities: domain.entity, domain.shape, domain.shape.partial, domain.value-object, lifecycle.update.merge-patch, mapping.partial, mapping.presence, update: merge-patch
+# Presence flags on a string, of a property the source lacks, from a source that does not keep presence, and
+# in a mapping toward the source only (M3.11).
+rialto: "1.0.0"
+info: {name: mapping-presence, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/mapping-paths.json, version: 1.0.0, status: current}
+types:
+  Match:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      name: {type: string}
+      score: {type: int32, nullable: true}
+      scoreSet: {type: boolean}
+      noteSet: {type: string}
+  MatchFlags:
+    kind: value
+    properties:
+      scoreSet: {type: boolean}
+shapes:
+  PatchMatch:
+    source: Match
+    command: update
+    strategy: merge-patch
+    partial: true
+    properties:
+      score: {role: caller}
+      scoreSet: {role: derived}
+      noteSet: {role: derived}
+mappings:
+- source: api#/components/schemas/PatchMatch
+  target: PatchMatch
+  direction: toTarget
+  properties:
+    scoreSet: {presence: points}
+    noteSet: {presence: note}
+- source: Match
+  target: MatchFlags
+  direction: toTarget
+  properties:
+    scoreSet: {presence: score}
+- source: api#/components/schemas/Match
+  target: Match
+  direction: toSource
+  properties:
+    scoreSet: {presence: score}

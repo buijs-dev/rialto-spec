@@ -1,0 +1,8 @@
+# expect: RIALTO-P002
+# capabilities: domain.entity, domain.union, domain.value-object
+rialto: "1.0.0"
+info: {name: union-kinds, version: 1.0.0}
+types:
+  Card: {kind: value, properties: {method: {type: string}}}
+  Invoice: {kind: entity, identity: [id], properties: {id: {type: uuid}, method: {type: string}}}
+  Payment: {kind: union, discriminator: method, variants: {card: Card, invoice: Invoice}}

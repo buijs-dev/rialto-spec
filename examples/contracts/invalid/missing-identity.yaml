@@ -1,0 +1,6 @@
+# expect: RIALTO-P001
+# capabilities: domain.entity
+rialto: "1.0.0"
+info: {name: missing-identity, version: 1.0.0}
+types:
+  Thing: {kind: entity, identity: [code], properties: {id: {type: uuid}}}

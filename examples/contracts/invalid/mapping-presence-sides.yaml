@@ -1,0 +1,35 @@
+# expect: RIALTO-P039
+# expect: RIALTO-P025
+# capabilities: domain.value-object, mapping.direction.reverse, mapping.partial, mapping.presence
+# A presence flag that only the source of a both mapping has, which then also leaves the source's flag uncovered,
+# and a presence flag read from a contract value, which keeps no presence (M3.11, M2.8).
+rialto: "1.0.0"
+info: {name: mapping-presence-sides, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/mapping-paths.json, version: 1.0.0, status: current}
+types:
+  MatchView:
+    kind: value
+    properties:
+      id: {type: uuid}
+      name: {type: string}
+      score: {type: int32, nullable: true}
+  Edge:
+    kind: value
+    properties:
+      note: {type: string, nullable: true}
+  EdgeFlags:
+    kind: value
+    properties:
+      noted: {type: boolean}
+mappings:
+- source: api#/components/schemas/Match
+  target: MatchView
+  direction: both
+  properties:
+    scoreSet: {presence: score}
+- source: Edge
+  target: EdgeFlags
+  direction: toTarget
+  properties:
+    noted: {presence: note}

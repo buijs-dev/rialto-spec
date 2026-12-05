@@ -1,0 +1,64 @@
+# expect: RIALTO-P050
+# capabilities: domain.value-object, mapping.direction.reverse, mapping.enum, mapping.nested, mapping.nested.path
+# Enum mappings that leave values without a declared counterpart: equal names without members, a closed member
+# missing, an open string onto a closed enum without fallback (also a contract string), a closed source onto an open
+# target in a both mapping, and a path key that ends at an enum without members (M3.5).
+rialto: "1.0.0"
+info: {name: mapping-enum, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/enum.json, version: 1.0.0, status: current}
+types:
+  State: {kind: enum, members: [draft, done]}
+  Level: {kind: enum, members: [low, high]}
+  Open: {kind: enum, members: [low, high], extensible: true}
+  ByName:
+    kind: value
+    properties:
+      state: {type: State}
+  Missing:
+    kind: value
+    properties:
+      state: {type: State}
+  Closed:
+    kind: value
+    properties:
+      priority: {type: Level}
+  Widened:
+    kind: value
+    properties:
+      level: {type: Open}
+  Tagged:
+    kind: value
+    properties:
+      priority: {type: string}
+  Wrapped:
+    kind: value
+    properties:
+      inner: {type: Missing}
+mappings:
+  - {source: api#/components/schemas/Thing, target: ByName, direction: toTarget}
+  - source: api#/components/schemas/Thing
+    target: Missing
+    direction: toTarget
+    properties:
+      state: {members: {draft: draft}}
+  - source: api#/components/schemas/Thing
+    target: Closed
+    direction: toTarget
+    properties:
+      priority: {members: {low: low, high: high}}
+  - source: api#/components/schemas/Levelled
+    target: Widened
+    direction: both
+    properties:
+      level: {members: {LOW: low, HIGH: high}, fallback: low}
+  - source: Tagged
+    target: Closed
+    direction: toTarget
+    properties:
+      priority: {members: {low: low, high: high}}
+  - source: api#/components/schemas/Thing
+    target: Wrapped
+    direction: toTarget
+    properties:
+      inner.state: {source: state}

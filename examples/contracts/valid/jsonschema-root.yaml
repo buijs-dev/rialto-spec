@@ -1,0 +1,15 @@
+# capabilities: domain.entity
+# A mapping onto a whole JSON Schema document: the empty location is its root.
+rialto: "1.0.0"
+info: {name: jsonschema-root, version: 1.0.0}
+sources:
+  parcel: {kind: jsonschema, path: ../support/parcel.schema.yaml, version: 1.0.0, status: current}
+types:
+  Parcel:
+    kind: entity
+    identity: [reference]
+    properties:
+      reference: {type: string}
+      weightGrams: {type: int64, nullable: true}
+mappings:
+  - {source: parcel#, target: Parcel, direction: toTarget}

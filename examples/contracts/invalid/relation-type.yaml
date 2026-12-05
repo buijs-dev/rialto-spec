@@ -1,0 +1,31 @@
+# expect: RIALTO-P049
+# capabilities: domain.entity, domain.relationship, domain.value-object
+# A relation on a string, a reference through a wrapper that two entities use as identity, and an owned wrapper (D3.9).
+rialto: "1.0.0"
+info: {name: relation-type, version: 1.0.0}
+types:
+  SharedId: {kind: value, wraps: uuid}
+  PartId: {kind: value, wraps: uuid}
+  Left:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: SharedId}
+  Right:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: SharedId}
+  Part:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: PartId}
+  Thing:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      code: {type: string, relation: reference}
+      other: {type: SharedId, nullable: true, relation: reference}
+      part: {type: PartId, nullable: true, relation: owned}

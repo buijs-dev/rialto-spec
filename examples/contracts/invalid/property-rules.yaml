@@ -1,0 +1,37 @@
+# expect: RIALTO-P038
+# expect: RIALTO-P014
+# capabilities: domain.conditional, domain.entity, domain.relative-bound, domain.shape
+# Rules on a non-nullable property, on a property that is not an enum, with a member the enum lacks, with one
+# member in both rules, with both rules on different properties, on the property itself, between different scalars, between unordered ones, and
+# uniqueItems on a set and on a map in a shape (D3.6, D3.7, D3.8).
+rialto: "1.0.0"
+info: {name: property-rules, version: 1.0.0}
+types:
+  WinCondition: {kind: enum, members: [score, elimination]}
+  Stage: {kind: enum, members: [open, closed]}
+  Game:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      winCondition: {type: WinCondition}
+      stage: {type: Stage}
+      name: {type: string}
+      scoreType: {type: string, requiredWhen: {winCondition: [score]}}
+      label: {type: string, nullable: true, requiredWhen: {name: [chess]}}
+      prize: {type: string, nullable: true, requiredWhen: {winCondition: [draw]}}
+      rounds: {type: int32, nullable: true, requiredWhen: {winCondition: [score]}, absentWhen: {winCondition: [score]}}
+      self: {type: string, nullable: true, absentWhen: {self: [score]}}
+      mixed: {type: string, nullable: true, requiredWhen: {winCondition: [score]}, absentWhen: {stage: [closed]}}
+      minPlayers: {type: int32}
+      maxPlayers: {type: int64, minimumOf: minPlayers}
+      title: {type: string, maximumOf: name}
+      own: {type: int32, minimumOf: own}
+      unknown: {type: int32, minimumOf: missing}
+      codes: {type: set<string>, uniqueItems: true}
+      counts: {type: "map<string, int32>"}
+shapes:
+  GameCounts:
+    source: Game
+    properties:
+      counts: {role: caller, uniqueItems: true}

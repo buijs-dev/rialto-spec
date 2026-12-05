@@ -39,7 +39,8 @@ export default defineConfig({
                 },
                 {
                     label: 'Examples',
-                    items: [{ slug: 'examples/contracts' }],
+                    // Shipment first: every document draws from it; the test contracts are mostly for implementations.
+                    items: [{ slug: 'examples/shipment' }, { slug: 'examples/contracts' }],
                 },
                 {
                     // The guides are ordered as docs/tooling.md lists them (scripts/sync.mjs).

@@ -1,0 +1,13 @@
+# expect: RIALTO-K006
+# capabilities: domain.entity
+# A decimal without a scale, and one with a leading zero (K2.12).
+rialto: "1.0.0"
+info: {name: decimal-form, version: 1.0.0}
+types:
+  Thing:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      count: {type: "decimal(10)"}
+      amount: {type: "decimal(010,2)"}

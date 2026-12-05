@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://warehouse.example.com/schemas/label.schema.json",
+  "$defs": {
+    "Labelled": {
+      "type": "object",
+      "required": ["carrier"],
+      "properties": {"carrier": {"type": "string"}}
+    },
+    "ShippingLabel": {
+      "allOf": [{"$ref": "#/$defs/Labelled"}],
+      "type": "object",
+      "required": ["trackingCode"],
+      "properties": {
+        "trackingCode": {"type": "string"},
+        "weightGrams": {"type": "integer"}
+      }
+    }
+  }
+}

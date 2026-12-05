@@ -1,0 +1,51 @@
+# expect: RIALTO-P048
+# capabilities: domain.entity, domain.relationship, domain.value-object
+# Ownership that conflicts: an entity with owners of two types, a cycle, an owned aggregate root, and an owned
+# property on a value object (D2.4, D3.4).
+rialto: "1.0.0"
+info: {name: ownership, version: 1.0.0}
+types:
+  Part:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+  Thing:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      parts: {type: list<Part>, relation: owned}
+  Other:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      parts: {type: list<Part>, relation: owned}
+  Node:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      children: {type: list<Node>, relation: owned}
+  Root:
+    kind: entity
+    aggregateRoot: true
+    identity: [id]
+    properties:
+      id: {type: uuid}
+  Holder:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      root: {type: Root, nullable: true, relation: owned}
+  Badge:
+    kind: value
+    properties:
+      tool: {type: Tool, nullable: true, relation: owned}
+  Tool:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}

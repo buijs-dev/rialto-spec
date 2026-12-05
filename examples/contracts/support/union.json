@@ -1,0 +1,26 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "union", "version": "1.0.0"},
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Card": {
+        "type": "object",
+        "required": ["method", "number"],
+        "properties": {"method": {"type": "string"}, "number": {"type": "string"}}
+      },
+      "Invoice": {
+        "type": "object",
+        "required": ["method", "reference"],
+        "properties": {"method": {"type": "string"}, "reference": {"type": "string"}}
+      },
+      "Payment": {
+        "oneOf": [{"$ref": "#/components/schemas/Card"}, {"$ref": "#/components/schemas/Invoice"}],
+        "discriminator": {
+          "propertyName": "method",
+          "mapping": {"card": "#/components/schemas/Card", "invoice": "#/components/schemas/Invoice"}
+        }
+      }
+    }
+  }
+}

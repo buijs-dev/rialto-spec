@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Base": {
+      "type": "object",
+      "required": ["reference"],
+      "properties": {"reference": {"type": "string"}}
+    },
+    "Alias": {"$ref": "#/definitions/Base"},
+    "Beside": {
+      "$ref": "#/definitions/Base",
+      "required": ["extra"],
+      "properties": {"extra": {"type": "string"}}
+    }
+  }
+}

@@ -1,0 +1,13 @@
+# expect: RIALTO-P047
+# capabilities: domain.entity
+# A property whose bounds admit no value, and one whose default its own constraint rejects (D3.1).
+rialto: "1.0.0"
+info: {name: contradictory-property, version: 1.0.0}
+types:
+  Thing:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      code: {type: string, minLength: 10, maxLength: 5}
+      label: {type: string, maxLength: 3, default: {value: abcdef, phase: decode}}

@@ -1,0 +1,11 @@
+# expect: RIALTO-K002
+# A pattern is an ECMA-262 regular expression (K2.6): an unclosed group is none.
+rialto: "1.0.0"
+info: {name: pattern-invalid, version: 1.0.0}
+types:
+  Thing:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      code: {type: string, pattern: "("}

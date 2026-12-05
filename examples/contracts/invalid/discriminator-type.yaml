@@ -1,0 +1,10 @@
+# expect: RIALTO-P012
+# capabilities: domain.union, domain.value-object
+# A variant that declares the discriminator as an int32, and one type that is the variant of two values (K2.8).
+rialto: "1.0.0"
+info: {name: discriminator-type, version: 1.0.0}
+types:
+  Card: {kind: value, properties: {method: {type: int32}}}
+  Invoice: {kind: value, properties: {reference: {type: string}}}
+  Payment: {kind: union, discriminator: method, variants: {card: Card, invoice: Invoice}}
+  Billing: {kind: union, discriminator: kind, variants: {invoice: Invoice, bill: Invoice}}

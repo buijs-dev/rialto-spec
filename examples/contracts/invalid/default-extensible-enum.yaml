@@ -1,0 +1,13 @@
+# expect: RIALTO-P047
+# capabilities: domain.entity
+# The default of an enum property is one of its members, also of an extensible enum (D3.1).
+rialto: "1.0.0"
+info: {name: default-extensible-enum, version: 1.0.0}
+types:
+  Carrier: {kind: enum, extensible: true, members: [dhl, ups]}
+  Shipment:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      carrier: {type: Carrier, default: {value: postnl, phase: decode}}
