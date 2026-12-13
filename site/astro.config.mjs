@@ -47,6 +47,7 @@ export default defineConfig({
                     label: 'Tooling and guides',
                     items: [
                         { slug: 'docs/tooling' },
+                        { slug: 'docs/annotations' },
                         { autogenerate: { directory: 'docs/guides' } },
                     ],
                 },

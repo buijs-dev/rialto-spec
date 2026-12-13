@@ -30,7 +30,7 @@
 | `spec/contract-1.0.0.schema.json` | JSON Schema of the contract format |
 | `spec/profiles/` | One profile per layer (from slice 1, one slice per profile) |
 | `spec/generators.md` | What a generator must document; generators themselves live in their own repositories (slice 10) |
-| `docs/` | Tooling overview (informative) |
+| `docs/` | Tooling overview and the vocabulary of the annotations (informative) |
 | `docs/guides/` | One guide per feature (informative): Why, How it works, Scenarios, Edge cases, Design decisions, Requirements. A guide cites requirements and does not repeat them |
 | `GOVERNANCE.md` | Roles, decisions, versions and conformance |
 | `site/` | The site at [rialto.buijs.dev](https://rialto.buijs.dev/), built from the Markdown of this repository; see [site/README.md](site/README.md) to run it locally and for where its pages come from |

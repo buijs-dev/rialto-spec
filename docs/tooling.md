@@ -5,7 +5,9 @@ defined in the [specification](../spec/overview.md).
 
 Everything needed to read and validate a contract is in this repository: the [contract format](../spec/contract.md)
 with its [JSON Schema](../spec/contract-1.0.0.schema.json) and the [shared test contracts](../examples/contracts/README.md).
-Anyone may build tooling or generators for it.
+Anyone may build tooling or generators for it. For a tool that exports a contract from annotated source code, the
+[annotations](annotations.md) page recommends names derived from the specification, so that the same term reads
+the same in every language. A tool may choose its own.
 
 The guides explain a feature in depth: why it exists, what a tool does in each situation, its edge cases and its
 design decisions. They cite the requirements rather than repeat them.

@@ -76,6 +76,8 @@ comes with the profile of its slice: slice 1 brings domain and mapping.
   OpenAPI, AsyncAPI and SQL documents, the same contract over several files, and the scenarios that the `Examples:`
   line of each requirement group links to.
 - Test contracts for the domain and mapping profiles and for `jsonschema` sources.
+- The vocabulary of the [annotations](docs/annotations.md) that a contract is exported from (code-first): one name
+  per term of the domain profile, the same in every language, by rules that derive each name from the specification.
 
 **Checking a tool**
 
