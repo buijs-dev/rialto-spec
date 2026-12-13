@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://warehouse.example.com/schemas/nullable.schema.json",
+  "$defs": {
+    "Label": {
+      "type": "object",
+      "required": ["code"],
+      "properties": {"code": {"type": "string"}}
+    },
+    "NullableLabel": {"oneOf": [{"$ref": "#/$defs/Label"}, {"type": "null"}]},
+    "AnyLabel": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/Label"}]}
+  }
+}

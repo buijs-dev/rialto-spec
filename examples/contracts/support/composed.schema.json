@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://warehouse.example.com/schemas/composed.schema.json",
+  "$defs": {
+    "Level": {"type": "string", "enum": ["low", "high"]},
+    "PlainFirst": {
+      "allOf": [
+        {"properties": {"level": {"type": "string"}}},
+        {"properties": {"level": {"type": "string", "enum": ["low"]}}}
+      ]
+    },
+    "EnumFirst": {
+      "allOf": [
+        {"properties": {"level": {"type": "string", "enum": ["low"]}}},
+        {"properties": {"level": {"type": "string"}}}
+      ]
+    },
+    "Widened": {
+      "type": "object",
+      "properties": {"level": {"$ref": "#/$defs/Level", "enum": ["low", "high", "urgent"]}}
+    }
+  }
+}

@@ -1,0 +1,40 @@
+# capabilities: domain.entity, domain.relationship, domain.value-object
+# The default of a reference is the identity of its target (D3.1): on the property itself, inside a structured
+# default, and for an identity of several properties an object of them.
+rialto: "1.0.0"
+info: {name: default-reference, version: 1.0.0}
+types:
+  WarehouseId: {kind: value, wraps: uuid}
+  Warehouse:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: WarehouseId}
+  Dock:
+    kind: entity
+    identity: [warehouse, number]
+    properties:
+      warehouse: {type: WarehouseId, relation: reference}
+      number: {type: int32}
+      label: {type: string, nullable: true}
+  Route:
+    kind: value
+    properties:
+      origin: {type: Warehouse, relation: reference}
+      via: {type: WarehouseId, relation: reference, nullable: true}
+  Shipment:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      warehouse:
+        type: Warehouse
+        relation: reference
+        default: {value: "1b4e28ba-2fa1-11d2-883f-0016d3cca427", phase: decode}
+      dock:
+        type: Dock
+        relation: reference
+        default: {value: {warehouse: "1b4e28ba-2fa1-11d2-883f-0016d3cca427", number: 4}, phase: decode}
+      route:
+        type: Route
+        default: {value: {origin: "1b4e28ba-2fa1-11d2-883f-0016d3cca427", via: null}, phase: decode}

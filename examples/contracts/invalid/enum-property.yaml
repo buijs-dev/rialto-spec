@@ -1,0 +1,18 @@
+# expect: RIALTO-K004
+# capabilities: domain.projection, domain.shape
+# An enum has no properties, so a projection or a shape takes none of it (K1.2).
+rialto: "1.0.0"
+info: {name: enum-property, version: 1.0.0}
+types:
+  State:
+    kind: enum
+    members: [open, closed]
+  StateView:
+    kind: projection
+    source: State
+    properties: {label: label}
+shapes:
+  NewState:
+    source: State
+    properties:
+      label: {role: caller}

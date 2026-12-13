@@ -1,0 +1,16 @@
+# expect: RIALTO-P025
+# capabilities: domain.value-object, mapping.nested, mapping.nested.path
+# Two entries fill the same property of the target: label as a whole, and the code inside it (M2.8, C5.2).
+rialto: "1.0.0"
+info: {name: mapping-competing, version: 1.0.0}
+types:
+  Label: {kind: value, properties: {code: {type: string}}}
+  Sticker: {kind: value, properties: {label: {type: Label}, print: {type: string}}}
+  Parcel: {kind: value, properties: {label: {type: Label}}}
+mappings:
+  - source: Sticker
+    target: Parcel
+    direction: toTarget
+    properties:
+      label: {source: label}
+      label.code: {source: print}

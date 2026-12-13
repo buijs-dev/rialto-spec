@@ -1,0 +1,21 @@
+# expect: RIALTO-P047
+# capabilities: domain.entity, domain.relationship, domain.value-object
+# A reference in a structured default is the identity of its target (D3.1): a uuid, not a number.
+rialto: "1.0.0"
+info: {name: default-reference, version: 1.0.0}
+types:
+  Warehouse:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+  Route:
+    kind: value
+    properties:
+      origin: {type: Warehouse, relation: reference}
+  Shipment:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      route: {type: Route, default: {value: {origin: 42}, phase: decode}}

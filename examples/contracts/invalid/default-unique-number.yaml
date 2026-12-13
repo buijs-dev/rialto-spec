@@ -1,0 +1,10 @@
+# expect: RIALTO-P047
+# capabilities: domain.value-object
+# Two numbers are equal when their values are (D3.8): 1 and 1.0 are one element twice (D3.1).
+rialto: "1.0.0"
+info: {name: default-unique-number, version: 1.0.0}
+types:
+  Scale:
+    kind: value
+    properties:
+      steps: {type: "list<decimal(5,2)>", uniqueItems: true, default: {value: [1, 1.0], phase: decode}}

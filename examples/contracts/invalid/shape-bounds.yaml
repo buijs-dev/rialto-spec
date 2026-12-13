@@ -1,0 +1,17 @@
+# expect: RIALTO-P047
+# capabilities: domain.shape, domain.value-object
+# Shape properties whose bounds admit no value: on their own, and together with the source property (D3.1).
+rialto: "1.0.0"
+info: {name: shape-bounds, version: 1.0.0}
+types:
+  Parcel:
+    kind: value
+    properties:
+      weight: {type: int32}
+      code: {type: string, maxLength: 10}
+shapes:
+  HeavyParcel:
+    source: Parcel
+    properties:
+      weight: {role: caller, minimum: 20, maximum: 15}
+      code: {role: caller, minLength: 11}

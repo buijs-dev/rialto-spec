@@ -1,0 +1,11 @@
+# capabilities: domain.value-object, mapping.direction.reverse
+# A oneOf or anyOf of one schema and null is a nullable reference: the schema has the properties of that one (M2.8).
+rialto: "1.0.0"
+info: {name: mapping-nullable, version: 1.0.0}
+sources:
+  labels: {kind: jsonschema, path: ../support/nullable.schema.json, version: 1.0.0, status: current}
+types:
+  Label: {kind: value, properties: {code: {type: string}}}
+mappings:
+  - {source: labels#/$defs/NullableLabel, target: Label, direction: both}
+  - {source: labels#/$defs/AnyLabel, target: Label, direction: both}

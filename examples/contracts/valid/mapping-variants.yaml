@@ -1,0 +1,18 @@
+# capabilities: domain.union, domain.value-object, mapping.direction.reverse, mapping.union
+# The discriminator that a variant declares is its constant, so a schema that lists it in an enum needs no members
+# (M3.5), and a union mapping in both directions has one value of each side for one of the other (M3.10).
+rialto: "1.0.0"
+info: {name: mapping-variants, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/variants.json, version: 1.0.0, status: current}
+types:
+  Card: {kind: value, properties: {method: {type: string}, number: {type: string}}}
+  Invoice: {kind: value, properties: {method: {type: string}, reference: {type: string}}}
+  Payment: {kind: union, discriminator: method, variants: {card: Card, invoice: Invoice}}
+mappings:
+  - {source: api#/components/schemas/Card, target: Card, direction: both}
+  - {source: api#/components/schemas/Invoice, target: Invoice, direction: both}
+  - source: api#/components/schemas/Payment
+    target: Payment
+    direction: both
+    variants: {card: card, invoice: invoice}

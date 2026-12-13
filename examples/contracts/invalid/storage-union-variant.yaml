@@ -1,0 +1,22 @@
+# expect: RIALTO-K004
+# expect: RIALTO-S002
+# capabilities: domain.entity, domain.union, persistence.read, persistence.union
+# The variants of a union in storage: crate is no table of the source, and Ghost no type (K1.2, K1.13).
+rialto: "1.0.0"
+info: {name: storage-union-variant, version: 1.0.0}
+sources:
+  db: {kind: sql, path: ../support/storage-variants.sql, dialect: postgresql}
+types:
+  Pallet: {kind: entity, identity: [id], properties: {id: {type: uuid}}}
+  Crate: {kind: entity, identity: [id], properties: {id: {type: uuid}}}
+  Unit: {kind: union, discriminator: kind, variants: {pallet: Pallet, crate: Crate}}
+storage:
+  Unit:
+    table: db#unit
+    union:
+      strategy: joined
+      discriminator: kind
+      variants:
+        Pallet: {table: db#pallet}
+        Crate: {table: db#crate}
+        Ghost: {table: db#pallet}

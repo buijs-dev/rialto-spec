@@ -1,0 +1,24 @@
+# expect: RIALTO-S002
+# capabilities: domain.entity, domain.relationship, persistence.atomic-multi-write, persistence.owned-child, persistence.read, persistence.reconcile.identity
+# The key of the owner is a column of the table of the child, also for a child in a map with an enum as its key (K1.2).
+rialto: "1.0.0"
+info: {name: storage-parent-key, version: 1.0.0}
+sources:
+  db: {kind: sql, path: ../support/storage-variants.sql, dialect: postgresql}
+types:
+  Side: {kind: enum, members: [left, right]}
+  Unit:
+    kind: entity
+    identity: [id]
+    aggregateRoot: true
+    properties:
+      id: {type: uuid}
+      seals: {type: "map<Side, Seal>", relation: owned}
+  Seal: {kind: entity, identity: [id], properties: {id: {type: uuid}}}
+storage:
+  Unit:
+    table: db#unit
+    children:
+      seals: {parentKey: owner_id, reconcile: identity}
+  Side: {table: db#pallet}
+  Seal: {table: db#seal}

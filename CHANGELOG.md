@@ -62,10 +62,12 @@ comes with the profile of its slice: slice 1 brings domain and mapping.
   unions and projections, owned and referenced relations, conditional and relative property rules, and shapes with
   value providers. Its checks are `RIALTO-P001`, `RIALTO-P002`, `RIALTO-P012`, `RIALTO-P014`, `RIALTO-P038`,
   `RIALTO-P046`, `RIALTO-P047`, `RIALTO-P048` and `RIALTO-P049`. A default fits its property all the way down (D3.1):
-  property by property, and as a member of its enum, also of an extensible one.
+  property by property, and as a member of its enum, also of an extensible one. The bounds of a shape property admit a
+  value together with those of its source property.
 - The [mapping profile](spec/profiles/mapping.md) (M1–M5): how a contract type corresponds to an API schema, in
   which direction, with paths, presence flags, conversions, nested values and collections. A tool checks the coverage
-  of each mapping (`RIALTO-P025`), its presence flags (`RIALTO-P039`) and its enum members (`RIALTO-P050`).
+  of each mapping (`RIALTO-P025`), its presence flags (`RIALTO-P039`) and its enum members and union variants
+  (`RIALTO-P050`): in each direction the entry declares, and between two schemas too.
 - `jsonschema` sources: a contract can map a type onto a schema in a JSON Schema document of its own (draft-07,
   2019-09 or 2020-12, K1.14, `RIALTO-S008`), such as `label#/$defs/ShippingLabel`; `label#` is the whole document. A `$ref` is followed
   only within the same document (K1.12, `RIALTO-S006`), and each key accepts references into sources of certain kinds

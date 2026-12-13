@@ -1,0 +1,22 @@
+# expect: RIALTO-P050
+# capabilities: domain.value-object, mapping.enum
+# The schemas that apply to a property hold together, in any order (M2.8): the level of PlainFirst and of EnumFirst
+# is a closed enum, which equal names do not map, and urgent is no value of Widened (M3.5).
+rialto: "1.0.0"
+info: {name: mapping-composed, version: 1.0.0}
+sources:
+  composed: {kind: jsonschema, path: ../support/composed.schema.json, version: 1.0.0, status: current}
+types:
+  Level: {kind: enum, members: [low, high]}
+  Parcel:
+    kind: value
+    properties:
+      level: {type: Level}
+mappings:
+  - {source: composed#/$defs/PlainFirst, target: Parcel, direction: toTarget}
+  - {source: composed#/$defs/EnumFirst, target: Parcel, direction: toTarget}
+  - source: composed#/$defs/Widened
+    target: Parcel
+    direction: toTarget
+    properties:
+      level: {members: {low: low, high: high, urgent: high}}

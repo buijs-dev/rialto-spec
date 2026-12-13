@@ -1,0 +1,12 @@
+# expect: RIALTO-P050
+# capabilities: mapping.union
+# A union mapping between two schemas, of which variants name a value that neither has (M3.10).
+rialto: "1.0.0"
+info: {name: mapping-union-schemas, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/variants.json, version: 1.0.0, status: current}
+mappings:
+  - source: api#/components/schemas/Payment
+    target: api#/components/schemas/Payment
+    direction: toTarget
+    variants: {card: card, invoice: invoice, cash: coins}
