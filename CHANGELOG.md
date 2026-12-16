@@ -68,6 +68,10 @@ comes with the profile of its slice: slice 1 brings domain and mapping.
   which direction, with paths, presence flags, conversions, nested values and collections. A tool checks the coverage
   of each mapping (`RIALTO-P025`), its presence flags (`RIALTO-P039`) and its enum members and union variants
   (`RIALTO-P050`): in each direction the entry declares, and between two schemas too.
+- A mapping never turns null into an empty collection or a default (M3.2, M3.4): null toward a non-nullable property
+  fails as `validation`, in partial mappings too. If null means something else, a converter says what.
+- A tool rejects a mapping from a nullable property to a non-nullable one (M3.12, `RIALTO-P051`), since every call
+  that sends null would fail. A converter with `nulls: pass`, or `custom: true`, decides what null becomes instead.
 - `jsonschema` sources: a contract can map a type onto a schema in a JSON Schema document of its own (draft-07,
   2019-09 or 2020-12, K1.14, `RIALTO-S008`), such as `label#/$defs/ShippingLabel`; `label#` is the whole document. A `$ref` is followed
   only within the same document (K1.12, `RIALTO-S006`), and each key accepts references into sources of certain kinds
