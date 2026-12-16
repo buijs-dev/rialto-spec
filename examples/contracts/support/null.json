@@ -1,0 +1,19 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "null", "version": "1.0.0"},
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Order": {
+        "type": "object",
+        "required": ["id", "lines", "code"],
+        "properties": {
+          "id": {"type": "string", "format": "uuid"},
+          "lines": {"type": ["array", "null"], "items": {"type": "string"}},
+          "note": {"type": ["string", "null"]},
+          "code": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}

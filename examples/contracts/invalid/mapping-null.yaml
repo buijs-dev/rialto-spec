@@ -1,0 +1,24 @@
+# expect: RIALTO-P051
+# capabilities: domain.entity, mapping.collection, mapping.converter.external
+# The schema admits a null for `lines`, which the entity has no room for: every call that sends it would fail, so the
+# contract is rejected (M3.12). `note` admits null on both sides, and `code` leaves a null to its converter.
+rialto: "1.0.0"
+info: {name: mapping-null, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/null.json, version: 1.0.0, status: current}
+types:
+  Order:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      lines: {type: list<string>}
+      note: {type: string, nullable: true}
+      code: {type: string}
+mappings:
+- source: api#/components/schemas/Order
+  target: Order
+  direction: toTarget
+  properties:
+    code:
+      converter: {toTarget: decodeCode, nulls: pass}

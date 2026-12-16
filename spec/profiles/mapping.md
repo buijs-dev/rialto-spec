@@ -60,7 +60,7 @@ A key always names a property of the target, and `source` a path on the source s
 
 For a property `as: [identity, command]` (L1.7), `source` names the path of each form: `source: {identity: <path>, command: <path>}`.
 
-A converter is declared as `converter: {toTarget: <name>, toSource: <name>, nulls: pass | skip, scope: whole | element}`. Enum members are declared as `members: {<source>: <target>}`, with `fallback: <member>` or `unknown: keep` for other values (M3.5). A collection can declare `nullAs: empty` to turn null into empty, and a set or map `onDuplicate: reject | keepFirst` (default `reject`, M4.5).
+A converter is declared as `converter: {toTarget: <name>, toSource: <name>, nulls: pass | skip, scope: whole | element}`. Enum members are declared as `members: {<source>: <target>}`, with `fallback: <member>` or `unknown: keep` for other values (M3.5). A set or map can declare `onDuplicate: reject | keepFirst` (default `reject`, M4.5).
 
 Within one entry, properties with the same name on both sides correspond. Names never match across entries.
 
@@ -127,12 +127,12 @@ Examples: scenarios S01, S04, S15, S39 of the [Shipment example](../../examples/
 
 ### M3. Presence and conversions
 
-Examples: scenarios S02, S03, S11, S13, S27, S28, S39 of the [Shipment example](../../examples/shipment/README.md#6-scenarios); test contracts [`invalid/mapping-composed.yaml`](../../examples/contracts/invalid/mapping-composed.yaml), [`invalid/mapping-enum.yaml`](../../examples/contracts/invalid/mapping-enum.yaml), [`invalid/mapping-presence-sides.yaml`](../../examples/contracts/invalid/mapping-presence-sides.yaml), [`invalid/mapping-presence.yaml`](../../examples/contracts/invalid/mapping-presence.yaml), [`invalid/mapping-union-reverse.yaml`](../../examples/contracts/invalid/mapping-union-reverse.yaml), [`invalid/mapping-union-schemas.yaml`](../../examples/contracts/invalid/mapping-union-schemas.yaml), [`invalid/mapping-union.yaml`](../../examples/contracts/invalid/mapping-union.yaml), [`valid/mapping-paths.yaml`](../../examples/contracts/valid/mapping-paths.yaml).
+Examples: scenarios S02, S03, S11, S13, S27, S28, S34, S39 of the [Shipment example](../../examples/shipment/README.md#6-scenarios); test contracts [`invalid/mapping-composed.yaml`](../../examples/contracts/invalid/mapping-composed.yaml), [`invalid/mapping-enum.yaml`](../../examples/contracts/invalid/mapping-enum.yaml), [`invalid/mapping-null.yaml`](../../examples/contracts/invalid/mapping-null.yaml), [`invalid/mapping-presence-sides.yaml`](../../examples/contracts/invalid/mapping-presence-sides.yaml), [`invalid/mapping-presence.yaml`](../../examples/contracts/invalid/mapping-presence.yaml), [`invalid/mapping-union-reverse.yaml`](../../examples/contracts/invalid/mapping-union-reverse.yaml), [`invalid/mapping-union-schemas.yaml`](../../examples/contracts/invalid/mapping-union-schemas.yaml), [`invalid/mapping-union.yaml`](../../examples/contracts/invalid/mapping-union.yaml), [`valid/mapping-paths.yaml`](../../examples/contracts/valid/mapping-paths.yaml).
 
 - **M3.1** A generator MUST document the supported scalar conversions, their range, format and null rules, and for each narrowing conversion whether it rejects it or guards it at execution.
-- **M3.2** Partial mapping MUST preserve absent, present-null and present-value. Present-null stays null, fails on the target constraint, or follows a normalization policy selected for that property. It MUST NOT become absent or a business default.
-- **M3.3** A generator MUST reject a conversion that is impossible, or lossy without a declared policy. A nullable source mapped to a non-null target MAY use a runtime guard.
-- **M3.4** A guarded conversion MUST fail when the input is malformed, out of range, or null for a required target. It MUST NOT truncate, wrap around or substitute a default.
+- **M3.2** Partial mapping MUST preserve absent, present-null and present-value. Present-null stays null toward a nullable target and fails toward a non-nullable one (M3.4). It MUST NOT become absent, empty or a business default.
+- **M3.3** A generator MUST reject a conversion that is impossible, or lossy without a declared policy. A null that the schemas admit toward a property that does not admit it is rejected before execution (M3.12). What remains, such as a value the schemas do not describe, is guarded at execution (M3.4).
+- **M3.4** A guarded conversion MUST fail when the input is malformed, out of range, or null for a non-nullable target, in every mapping, also a partial one. It MUST NOT truncate, wrap around or substitute a default or an empty collection. Toward the contract, a null for a non-nullable target fails as `validation`, with the field error at the property and code `required` (E2.3).
 - **M3.5** An enum property mapped without `converter` or `custom` relates members only as its `members` declare. Equal names never make two members correspond. Ordinal position MUST NOT be used. A tool MUST reject an enum mapping that breaks the rules below, or whose `members` name a member that a side does not have (`RIALTO-P050`).
   - The rules apply to the property where a key or a `source` path ends, also through a path (M2.10).
   - In a mapping of a union variant, the discriminator is no enum property: its value is the constant of the variant, also when the variant declares it (K2.8, M2.8).
@@ -153,13 +153,19 @@ Examples: scenarios S02, S03, S11, S13, S27, S28, S39 of the [Shipment example](
   - whose `variants` name a value that a side does not have.
 - **M3.11** `presence: <property>` sets a boolean flag from what the input held, such as `scoreSet: {presence: score}`. The flag is true when `<property>` was present in the input, with a value or null, and false when it was absent (C3.1). The entry MUST declare `toTarget` or `both`. The key MUST be a non-nullable `boolean` property of the target, and `<property>` a property of the source. The source MUST keep presence, so it is an external schema or a partial shape (D4.5). The entry declares nothing else. It covers the flag toward the target (M2.8) and produces nothing toward the source (`RIALTO-P039`).
 
+- **M3.12** A tool that validates a contract MUST reject an entry that, in a direction it declares (M2.8), fills a property of the output that does not admit null from a property of the input that does (`RIALTO-P051`). The output then promises a value that the input does not, so the contract is wrong, not the call.
+  - The pairs are those of M3.5: where a key or a `source` path ends, also through a path key, and each property of the target mapped by its name alone. A discriminator of a variant is a constant (M3.10), and is no pair.
+  - A property of the input admits null when an external schema admits it (M2.8), or when a contract property declares `nullable`, the property itself or one on its path.
+  - A property of the output does not admit null when a contract property declares no `nullable`, also in a partial shape, where it can be absent but not null (M3.2). A property of an external schema does not admit null when the schema does not admit it and lists the property in `required`: an optional one can leave a null out.
+  - An entry with `custom: true`, `presence`, `version: stored` or a `source` per form (L1.7) is no pair. Nor is one with a `converter` for the direction that declares `nulls: pass`: the converter decides what null becomes, and its result is checked at execution (M3.9).
+
 ### M4. Nested values and collections
 
 Examples: scenarios S39, S88 of the [Shipment example](../../examples/shipment/README.md#6-scenarios).
 
 - **M4.1** Nested mapping MUST use the nested mapping for the same direction. An unsupported recursive type MUST be diagnosed instead of generating without bound.
 - **M4.2** Nested mapping MUST preserve presence and null, and report a nested failure with its property path. A cyclic value MUST follow a declared cycle policy or fail.
-- **M4.3** Ordered collection mapping MUST preserve order and count. Storage keeps the order of a stored `list<T>` as declared (P4.13): `order` keeps the submitted order, `orderBy` sorts by the data. A null and an empty collection MUST stay distinct unless `nullAs: empty` is declared.
+- **M4.3** Ordered collection mapping MUST preserve order and count. Storage keeps the order of a stored `list<T>` as declared (P4.13): `order` keeps the submitted order, `orderBy` sorts by the data. A null and an empty collection MUST stay distinct: a null toward a non-nullable collection fails (M3.4).
 - **M4.4** A failing element MUST be reported with its index or key and MUST NOT be dropped.
 - **M4.5** Mapping to a set or map MUST use the declared duplicate policy; without `onDuplicate` it is `reject`. Constructing the target collection MUST NOT collapse duplicates or overwrite keys implicitly.
 
@@ -174,7 +180,7 @@ Examples: scenarios S62 of the [Shipment example](../../examples/shipment/README
 
 ## Rationale
 
-- **No implicit null-to-empty or list-to-set (M4.3, M4.5).** Both lose information: "unknown" becomes "none", and duplicates vanish. Select the policy explicitly where it is intended.
+- **No null-to-empty, and no implicit list-to-set (M3.4, M4.3, M4.5).** Both lose information: "unknown" becomes "none", and duplicates vanish. A duplicate policy is selected explicitly where it is intended. A null toward a non-nullable property has no policy at all: the property says it is never null, so a null is invalid input. When null and empty mean the same, the property is not nullable on either side; when null means something else, a converter states what.
 - **A key names the target, whatever the direction (M2.8).** One entry then serves both directions of a pair. A key that followed the direction would name the other side in a `toSource` mapping, so a `both` mapping would need every pair twice. `source` names a side of the mapping. It does not say where a value comes from.
 - **Reverse is never implied (M2.4).** A forward mapping can be lossy (int64 → int32, ignored properties). An inverse must be declared and checked on its own.
 - **Ignore is not coverage (M2.2).** Otherwise, a required target property silently gets a language default.
@@ -182,3 +188,4 @@ Examples: scenarios S62 of the [Shipment example](../../examples/shipment/README
 - **Paths into a child (M2.10).** A flat wire object that becomes a nested child is a structural change. A converter for it hides the mapping from coverage and from the reverse direction.
 - **Converters are referenced by name (M3.7).** The contract stays language-neutral. Each generator resolves the name to a function.
 - **Fail rather than truncate (M3.4).** A silently wrapped integer is a data corruption bug that surfaces far from its cause.
+- **Null is a matter of the contract (M3.12).** When a schema admits null where the other side has no room for it, every call that sends null fails. That is a mistake in the contract, so a tool finds it before anything runs, and the guard at execution (M3.4) stays for what no schema describes.

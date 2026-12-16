@@ -1,0 +1,20 @@
+# expect: RIALTO-K002
+# A mapping no longer turns null into an empty collection: `nullAs` is not a key of a property mapping. A null toward
+# the non-nullable `lines` fails as `validation` instead (M3.4, M4.3).
+rialto: "1.0.0"
+info: {name: mapping-null-as, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/null-as.json, version: 1.0.0, status: current}
+types:
+  Order:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      lines: {type: list<string>}
+mappings:
+- source: api#/components/schemas/Order
+  target: Order
+  direction: toTarget
+  properties:
+    lines: {nullAs: empty}
