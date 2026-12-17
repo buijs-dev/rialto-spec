@@ -1,0 +1,24 @@
+# capabilities: domain.value-object, mapping.collection, mapping.direction.reverse
+# Each pair corresponds by its JSON form (M3.13): a `uuid` from a string without a format, a `string` from a
+# `string` with `format: uri`, an `int64` toward an `int32` schema, a `decimal` from a string, an `instant` from a
+# `date-time`, a list from an array of strings and a `float64` from a `number`. Toward the side that holds less, a
+# value that does not fit fails at execution (M3.4).
+rialto: "1.0.0"
+info: {name: mapping-types, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/types.json, version: 1.0.0, status: current}
+types:
+  Reading:
+    kind: value
+    properties:
+      id: {type: uuid}
+      link: {type: string}
+      count: {type: int64}
+      price: {type: decimal}
+      takenAt: {type: instant}
+      tags: {type: list<string>}
+      size: {type: float64}
+mappings:
+- source: api#/components/schemas/Reading
+  target: Reading
+  direction: both

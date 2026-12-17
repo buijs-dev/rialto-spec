@@ -1,0 +1,34 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "types", "version": "1.0.0"},
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Reading": {
+        "type": "object",
+        "required": ["id", "link", "count", "price", "takenAt", "tags", "size"],
+        "properties": {
+          "id": {"type": "string"},
+          "link": {"type": "string", "format": "uri"},
+          "count": {"type": "integer", "format": "int32"},
+          "price": {"type": "string"},
+          "takenAt": {"type": "string", "format": "date-time"},
+          "tags": {"type": "array", "items": {"type": "string"}},
+          "size": {"type": "number"}
+        }
+      },
+      "Sample": {
+        "type": "object",
+        "required": ["id", "amount", "day", "tags", "label", "contact"],
+        "properties": {
+          "id": {"type": "string", "format": "uuid"},
+          "amount": {"type": "number", "format": "double"},
+          "day": {"type": "string", "format": "date-time"},
+          "tags": {"type": "string"},
+          "label": {"type": "array", "items": {"type": "string"}},
+          "contact": {"type": "string", "format": "email"}
+        }
+      }
+    }
+  }
+}

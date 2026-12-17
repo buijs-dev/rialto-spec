@@ -72,6 +72,11 @@ comes with the profile of its slice: slice 1 brings domain and mapping.
   fails as `validation`, in partial mappings too. If null means something else, a converter says what.
 - A tool rejects a mapping from a nullable property to a non-nullable one (M3.12, `RIALTO-P051`), since every call
   that sends null would fail. A converter with `nulls: pass`, or `custom: true`, decides what null becomes instead.
+- One table of conversions for every generator (M3.13): values correspond by their JSON form, and a tool rejects a
+  pair that does not (`RIALTO-P052`), such as a `decimal` and a `number` with `format: double`, a `date` and a
+  `date-time`, or a list and a string. A generator supports each pair of the table without a converter, also when it
+  gives a form a richer class, such as a URI for a `string` with `format: uri` (M3.1); it makes no other pair work
+  without one. A contract that is valid is so for every generator.
 - `jsonschema` sources: a contract can map a type onto a schema in a JSON Schema document of its own (draft-07,
   2019-09 or 2020-12, K1.14, `RIALTO-S008`), such as `label#/$defs/ShippingLabel`; `label#` is the whole document. A `$ref` is followed
   only within the same document (K1.12, `RIALTO-S006`), and each key accepts references into sources of certain kinds

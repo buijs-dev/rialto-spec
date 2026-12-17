@@ -1,0 +1,23 @@
+# expect: RIALTO-P052
+# capabilities: domain.value-object, mapping.collection, mapping.direction.reverse
+# No pair of `Sample` corresponds (M3.13): a `decimal` would pass through binary floating point (K2.1), a `date` is
+# no point in time (K2.4), a list is no string and a string no list, and no value is both a `uuid` and an email
+# address. `id` corresponds: a `uuid` from a `string` with `format: uuid`.
+rialto: "1.0.0"
+info: {name: mapping-types, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/types.json, version: 1.0.0, status: current}
+types:
+  Sample:
+    kind: value
+    properties:
+      id: {type: uuid}
+      amount: {type: decimal}
+      day: {type: date}
+      tags: {type: list<string>}
+      label: {type: string}
+      contact: {type: uuid}
+mappings:
+- source: api#/components/schemas/Sample
+  target: Sample
+  direction: both

@@ -127,11 +127,11 @@ Examples: scenarios S01, S04, S15, S39 of the [Shipment example](../../examples/
 
 ### M3. Presence and conversions
 
-Examples: scenarios S02, S03, S11, S13, S27, S28, S34, S39 of the [Shipment example](../../examples/shipment/README.md#6-scenarios); test contracts [`invalid/mapping-composed.yaml`](../../examples/contracts/invalid/mapping-composed.yaml), [`invalid/mapping-enum.yaml`](../../examples/contracts/invalid/mapping-enum.yaml), [`invalid/mapping-null.yaml`](../../examples/contracts/invalid/mapping-null.yaml), [`invalid/mapping-presence-sides.yaml`](../../examples/contracts/invalid/mapping-presence-sides.yaml), [`invalid/mapping-presence.yaml`](../../examples/contracts/invalid/mapping-presence.yaml), [`invalid/mapping-union-reverse.yaml`](../../examples/contracts/invalid/mapping-union-reverse.yaml), [`invalid/mapping-union-schemas.yaml`](../../examples/contracts/invalid/mapping-union-schemas.yaml), [`invalid/mapping-union.yaml`](../../examples/contracts/invalid/mapping-union.yaml), [`valid/mapping-paths.yaml`](../../examples/contracts/valid/mapping-paths.yaml).
+Examples: scenarios S02, S03, S11, S13, S27, S28, S34, S39 of the [Shipment example](../../examples/shipment/README.md#6-scenarios); test contracts [`invalid/mapping-composed.yaml`](../../examples/contracts/invalid/mapping-composed.yaml), [`invalid/mapping-enum.yaml`](../../examples/contracts/invalid/mapping-enum.yaml), [`invalid/mapping-null.yaml`](../../examples/contracts/invalid/mapping-null.yaml), [`invalid/mapping-presence-sides.yaml`](../../examples/contracts/invalid/mapping-presence-sides.yaml), [`invalid/mapping-presence.yaml`](../../examples/contracts/invalid/mapping-presence.yaml), [`invalid/mapping-types.yaml`](../../examples/contracts/invalid/mapping-types.yaml), [`invalid/mapping-union-reverse.yaml`](../../examples/contracts/invalid/mapping-union-reverse.yaml), [`invalid/mapping-union-schemas.yaml`](../../examples/contracts/invalid/mapping-union-schemas.yaml), [`invalid/mapping-union.yaml`](../../examples/contracts/invalid/mapping-union.yaml), [`valid/mapping-paths.yaml`](../../examples/contracts/valid/mapping-paths.yaml).
 
-- **M3.1** A generator MUST document the supported scalar conversions, their range, format and null rules, and for each narrowing conversion whether it rejects it or guards it at execution.
+- **M3.1** A generator MUST support every pair that corresponds by M3.13, in each direction the entry declares, with the guards that M3.13 gives, and without a `converter`. It MUST NOT make a pair work that M3.13 rejects, also when its runtime could convert it: such a pair needs a `converter` or `custom: true`. A generator MUST document the representation it gives each form, such as the class of a `string` schema with `format: uri`, and convert between that representation and the other side itself.
 - **M3.2** Partial mapping MUST preserve absent, present-null and present-value. Present-null stays null toward a nullable target and fails toward a non-nullable one (M3.4). It MUST NOT become absent, empty or a business default.
-- **M3.3** A generator MUST reject a conversion that is impossible, or lossy without a declared policy. A null that the schemas admit toward a property that does not admit it is rejected before execution (M3.12). What remains, such as a value the schemas do not describe, is guarded at execution (M3.4).
+- **M3.3** A conversion that is impossible, or loses information, MUST be rejected before execution: a pair that does not correspond by M3.13 (`RIALTO-P052`), and a null that the schemas admit toward a property that does not admit it (M3.12). What remains, such as a malformed string or a number out of range, is guarded at execution (M3.4).
 - **M3.4** A guarded conversion MUST fail when the input is malformed, out of range, or null for a non-nullable target, in every mapping, also a partial one. It MUST NOT truncate, wrap around or substitute a default or an empty collection. Toward the contract, a null for a non-nullable target fails as `validation`, with the field error at the property and code `required` (E2.3).
 - **M3.5** An enum property mapped without `converter` or `custom` relates members only as its `members` declare. Equal names never make two members correspond. Ordinal position MUST NOT be used. A tool MUST reject an enum mapping that breaks the rules below, or whose `members` name a member that a side does not have (`RIALTO-P050`).
   - The rules apply to the property where a key or a `source` path ends, also through a path (M2.10).
@@ -158,6 +158,30 @@ Examples: scenarios S02, S03, S11, S13, S27, S28, S34, S39 of the [Shipment exam
   - A property of the input admits null when an external schema admits it (M2.8), or when a contract property declares `nullable`, the property itself or one on its path.
   - A property of the output does not admit null when a contract property declares no `nullable`, also in a partial shape, where it can be absent but not null (M3.2). A property of an external schema does not admit null when the schema does not admit it and lists the property in `required`: an optional one can leave a null out.
   - An entry with `custom: true`, `presence`, `version: stored` or a `source` per form (L1.7) is no pair. Nor is one with a `converter` for the direction that declares `nulls: pass`: the converter decides what null becomes, and its result is checked at execution (M3.9).
+
+- **M3.13** A tool that validates a contract MUST reject an entry that, in a direction it declares (M2.8), maps a pair whose values do not correspond (`RIALTO-P052`). Values correspond by their JSON form: a contract property has the form of its type ([types](../contract.md#types)), a property of an external schema the `type` and `format` that apply to it (M2.8).
+  - The pairs, and the entries that are no pair, are those of M3.12. An enum property is checked by M3.5 instead, and a discriminator of a variant is a constant (M3.10).
+  - A list or set corresponds to an `array` whose items correspond to its elements, and a map to an `object` with `additionalProperties` that correspond to its values. A value object, entity, projection or union corresponds to an `object`, or to a schema composed of objects: its own mapping checks its properties. A value object with `wraps` has the form of its scalar. A property with `relation: reference`, and a shape property sent `as: identity`, has the form of the identity of the entity it names; one sent `as: command` is an object, and one sent as either has both forms (L1.7). `json` corresponds to any schema. A scalar never corresponds to an `array` or `object`, nor a collection or named type to a scalar.
+  - A scalar corresponds to the schemas in the table below. Toward the side that holds less, a value that it cannot hold fails at execution (M3.4): out of range, not a whole number, too many digits for a `decimal(p,s)` (K2.2), or text that is not of the form.
+
+    | Contract scalar | Corresponds to a schema of type |
+    |---|---|
+    | `boolean` | `boolean` |
+    | `int32` | `integer`, `number` without `format: float` |
+    | `int64` | `integer`, `number` without `format: float` or `double`, `string` where OpenAPI sends it as one |
+    | `decimal`, `decimal(p,s)` | `integer`, `number` without `format: float` or `double`, `string` |
+    | `float64` | `integer`, `number` without `format: float` |
+    | `string` | `string`, with any `format`, also one the table does not name, such as `uri` or `email` |
+    | `uuid` | `string` with `format: uuid` or without a format |
+    | `date` | `string` with `format: date` or without a format |
+    | `time` | `string` with `format: time` or without a format |
+    | `instant`, `offsetDateTime` | `string` with `format: date-time` or without a format |
+    | `localDateTime`, `zonedDateTime` | `string` without a format |
+    | `duration`, `period` | `string` with `format: duration` or without a format |
+    | `bytes` | `string` with `format: byte` or without a format |
+    | `binary` | `string` with `format: binary` or without a format |
+
+  - Two contract scalars correspond when they are the same, or `int32` and `int64`. Another pair, such as `instant` and `offsetDateTime`, needs a `converter` (K2.3). Two external schemas correspond when their types are equal, or `integer` and `number`, and two `string` formats when they are equal or one has none: `uri` and `email` do not correspond. A scalar other than `string` corresponds to no `format` but its own: a `uuid` and a `string` with `format: email` do not correspond, because no value is both.
 
 ### M4. Nested values and collections
 
@@ -188,4 +212,5 @@ Examples: scenarios S62 of the [Shipment example](../../examples/shipment/README
 - **Paths into a child (M2.10).** A flat wire object that becomes a nested child is a structural change. A converter for it hides the mapping from coverage and from the reverse direction.
 - **Converters are referenced by name (M3.7).** The contract stays language-neutral. Each generator resolves the name to a function.
 - **Fail rather than truncate (M3.4).** A silently wrapped integer is a data corruption bug that surfaces far from its cause.
+- **One table of conversions (M3.1, M3.13).** Whether two values correspond is a property of the contract, not of the generator. Otherwise a contract is valid for one generator and fails in another, and the same pair converts in one language and not in the other. The table is written in JSON forms, so a generator that gives a form a richer class, such as a URI for a `string` with `format: uri`, converts it itself. What loses information, such as a `decimal` through binary floating point (K2.1), is not in the table and needs a converter.
 - **Null is a matter of the contract (M3.12).** When a schema admits null where the other side has no room for it, every call that sends null fails. That is a mistake in the contract, so a tool finds it before anything runs, and the guard at execution (M3.4) stays for what no schema describes.
