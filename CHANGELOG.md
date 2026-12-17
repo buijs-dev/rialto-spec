@@ -77,6 +77,8 @@ comes with the profile of its slice: slice 1 brings domain and mapping.
   `date-time`, or a list and a string. A generator supports each pair of the table without a converter, also when it
   gives a form a richer class, such as a URI for a `string` with `format: uri` (M3.1); it makes no other pair work
   without one. A contract that is valid is so for every generator.
+- The Shipment example and the support documents `api.json`, `starter.json` and `coverage.json` declare
+  `format: int32` on the integers that hold an `int32`. An `integer` without a format fits any `int64` (M3.13).
 - `jsonschema` sources: a contract can map a type onto a schema in a JSON Schema document of its own (draft-07,
   2019-09 or 2020-12, K1.14, `RIALTO-S008`), such as `label#/$defs/ShippingLabel`; `label#` is the whole document. A `$ref` is followed
   only within the same document (K1.12, `RIALTO-S006`), and each key accepts references into sources of certain kinds

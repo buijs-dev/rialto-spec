@@ -1149,6 +1149,7 @@
         "required": false,
         "schema": {
           "type": "integer",
+          "format": "int32",
           "minimum": 1,
           "maximum": 100,
           "default": 20
@@ -1210,6 +1211,7 @@
           },
           "quantity": {
             "type": "integer",
+            "format": "int32",
             "minimum": 1,
             "maximum": 2147483647
           }
@@ -1382,6 +1384,7 @@
           },
           "status": {
             "type": "integer",
+            "format": "int32",
             "minimum": 400,
             "maximum": 599
           },
@@ -1512,6 +1515,7 @@
         "properties": {
           "quantity": {
             "type": "integer",
+            "format": "int32",
             "minimum": 1,
             "maximum": 2147483647
           }
@@ -2103,6 +2107,7 @@
           },
           "total": {
             "type": "integer",
+            "format": "int32",
             "minimum": 0
           }
         },
