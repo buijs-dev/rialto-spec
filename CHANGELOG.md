@@ -68,6 +68,8 @@ comes with the profile of its slice: slice 1 brings domain and mapping.
   which direction, with paths, presence flags, conversions, nested values and collections. A tool checks the coverage
   of each mapping (`RIALTO-P025`), its presence flags (`RIALTO-P039`) and its enum members and union variants
   (`RIALTO-P050`): in each direction the entry declares, and between two schemas too.
+- An external schema with `nullable: true` and an `allOf` of exactly one schema, the way OpenAPI 3.0 writes a
+  reference that admits null, is the form of a nullable reference (M2.8): the whole admits null.
 - A mapping never turns null into an empty collection or a default (M3.2, M3.4): null toward a non-nullable property
   fails as `validation`, in partial mappings too. If null means something else, a converter says what.
 - A tool rejects a mapping from a nullable property to a non-nullable one (M3.12, `RIALTO-P051`), since every call
