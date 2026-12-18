@@ -1,0 +1,19 @@
+# expect: RIALTO-P052
+# capabilities: domain.value-object
+# A schema whose types contradict each other admits no value but null (M3.13): `count` is a `string` and an
+# `integer` at once, so no value fits it, and it corresponds to nothing. `cleared` admits null only, so nothing is
+# converted and it corresponds.
+rialto: "1.0.0"
+info: {name: mapping-no-value, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/types.json, version: 1.0.0, status: current}
+types:
+  Tally:
+    kind: value
+    properties:
+      count: {type: int32}
+      cleared: {type: string, nullable: true}
+mappings:
+- source: api#/components/schemas/Tally
+  target: Tally
+  direction: toTarget

@@ -1,0 +1,30 @@
+# capabilities: domain.union, domain.value-object, mapping.collection, mapping.collection.set, mapping.direction.reverse, mapping.nested, mapping.union
+# A nested value maps through a mapping of its own, also behind a nullable reference and as the element of a list or
+# the value of a map (M3.13). An entry with the sides the other way round is one too, and so is the mapping of a
+# variant without properties (M3.10, M4.1).
+rialto: "1.0.0"
+info: {name: mapping-nested, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/nested.json, version: 1.0.0, status: current}
+types:
+  Address: {kind: value, properties: {street: {type: string}}}
+  Parcel:
+    kind: value
+    properties:
+      sender: {type: Address}
+      receiver: {type: Address, nullable: true}
+      stops: {type: list<Address>}
+      stopsByName: {type: "map<string, Address>"}
+  Express: {kind: value}
+  Standard: {kind: value, properties: {days: {type: int32}}}
+  Delivery: {kind: union, discriminator: method, variants: {express: Express, standard: Standard}}
+mappings:
+  - {source: api#/components/schemas/Address, target: Address, direction: toTarget}
+  - {source: Address, target: api#/components/schemas/Address, direction: toTarget}
+  - {source: api#/components/schemas/Parcel, target: Parcel, direction: both}
+  - {source: api#/components/schemas/Express, target: Express, direction: both}
+  - {source: api#/components/schemas/Standard, target: Standard, direction: both}
+  - source: api#/components/schemas/Delivery
+    target: Delivery
+    direction: both
+    variants: {express: express, standard: standard}

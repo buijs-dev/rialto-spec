@@ -1,0 +1,100 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "nested", "version": "1.0.0"},
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Address": {
+        "type": "object",
+        "required": ["street"],
+        "properties": {"street": {"type": "string"}}
+      },
+      "Parcel": {
+        "type": "object",
+        "required": ["sender", "stops", "stopsByName"],
+        "properties": {
+          "sender": {"$ref": "#/components/schemas/Address"},
+          "receiver": {"anyOf": [{"$ref": "#/components/schemas/Address"}, {"type": "null"}]},
+          "stops": {"type": "array", "items": {"$ref": "#/components/schemas/Address"}},
+          "stopsByName": {"type": "object", "additionalProperties": {"$ref": "#/components/schemas/Address"}}
+        }
+      },
+      "Letter": {
+        "type": "object",
+        "required": ["sender", "stops"],
+        "properties": {
+          "sender": {"type": "object", "required": ["street"], "properties": {"street": {"type": "string"}}},
+          "stops": {"type": "array", "items": {"$ref": "#/components/schemas/Address"}}
+        }
+      },
+      "Depot": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {"id": {"type": "string", "format": "uuid"}, "name": {"type": "string"}}
+      },
+      "Route": {
+        "type": "object",
+        "required": ["id", "depot", "origin", "stops"],
+        "properties": {
+          "id": {"type": "string", "format": "uuid"},
+          "depot": {"$ref": "#/components/schemas/Depot"},
+          "origin": {"type": "string", "format": "uuid"},
+          "stops": {"type": "array", "items": {"$ref": "#/components/schemas/Depot"}}
+        }
+      },
+      "Branch": {
+        "allOf": [
+          {"$ref": "#/components/schemas/Route"},
+          {"properties": {"depot": {"description": "The depot the branch starts from"}}}
+        ]
+      },
+      "Slot": {
+        "type": "object",
+        "required": ["day", "dock"],
+        "properties": {"day": {"type": "string", "format": "date"}, "dock": {"type": "string"}}
+      },
+      "Booking": {
+        "type": "object",
+        "required": ["id", "slot"],
+        "properties": {
+          "id": {"type": "string", "format": "uuid"},
+          "slot": {
+            "type": "object",
+            "required": ["day", "dock"],
+            "properties": {"day": {"type": "string", "format": "date"}, "dock": {"type": "string"}}
+          }
+        }
+      },
+      "Reservation": {
+        "type": "object",
+        "required": ["id", "slot"],
+        "properties": {"id": {"type": "string", "format": "uuid"}, "slot": {"$ref": "#/components/schemas/Slot"}}
+      },
+      "Leg": {
+        "type": "object",
+        "required": ["id", "depot"],
+        "properties": {
+          "id": {"type": "string", "format": "uuid"},
+          "depot": {"type": "object", "required": ["id"], "properties": {"id": {"type": "string", "format": "uuid"}}}
+        }
+      },
+      "Express": {
+        "type": "object",
+        "required": ["method"],
+        "properties": {"method": {"type": "string"}}
+      },
+      "Standard": {
+        "type": "object",
+        "required": ["method", "days"],
+        "properties": {"method": {"type": "string"}, "days": {"type": "integer", "format": "int32"}}
+      },
+      "Delivery": {
+        "oneOf": [{"$ref": "#/components/schemas/Express"}, {"$ref": "#/components/schemas/Standard"}],
+        "discriminator": {
+          "propertyName": "method",
+          "mapping": {"express": "#/components/schemas/Express", "standard": "#/components/schemas/Standard"}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+# capabilities: domain.entity, domain.relationship, mapping.collection, mapping.nested
+# A reference has the form of the identity of its entity, or of the entity itself, which maps through a mapping of
+# its own (M3.13, M4.1): `origin` is sent as its identity, `depot` and `stops` as depots. The `depot` of a
+# Branch is the `$ref` it inherits from Route: a declaration that only describes it does not count. A Slot has an
+# identity of two properties, so the `slot` of a Reservation is sent as the entity, through the mapping of Slot.
+rialto: "1.0.0"
+info: {name: mapping-reference, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/nested.json, version: 1.0.0, status: current}
+types:
+  Depot:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      name: {type: string}
+  Slot:
+    kind: entity
+    identity: [day, dock]
+    properties:
+      day: {type: date}
+      dock: {type: string}
+  Booking:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      slot: {type: Slot, relation: reference}
+  Route:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      depot: {type: Depot, relation: reference}
+      origin: {type: Depot, relation: reference}
+      stops: {type: list<Depot>, relation: reference}
+mappings:
+  - {source: api#/components/schemas/Depot, target: Depot, direction: toTarget}
+  - {source: api#/components/schemas/Route, target: Route, direction: toTarget}
+  - {source: api#/components/schemas/Branch, target: Route, direction: toTarget}
+  - {source: api#/components/schemas/Slot, target: Slot, direction: toTarget}
+  - {source: api#/components/schemas/Reservation, target: Booking, direction: toTarget}

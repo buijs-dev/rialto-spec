@@ -1,0 +1,46 @@
+# expect: RIALTO-P052
+# capabilities: domain.entity, domain.relationship, mapping.collection, mapping.nested
+# A reference sent as its entity maps through a mapping of its own (M3.13, M4.1): an inline schema has none, and no
+# entry maps the schema Depot with the entity Depot. An identity of more than one property, the `slot` of a Booking,
+# is sent as the entity too, so its inline schema has no mapping of its own either.
+rialto: "1.0.0"
+info: {name: mapping-reference, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/nested.json, version: 1.0.0, status: current}
+types:
+  Depot:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      name: {type: string}
+  Slot:
+    kind: entity
+    identity: [day, dock]
+    properties:
+      day: {type: date}
+      dock: {type: string}
+  Booking:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      slot: {type: Slot, relation: reference}
+  Leg:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      depot: {type: Depot, relation: reference}
+  Route:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      depot: {type: Depot, relation: reference}
+      origin: {type: Depot, relation: reference}
+      stops: {type: list<Depot>, relation: reference}
+mappings:
+  - {source: api#/components/schemas/Leg, target: Leg, direction: toTarget}
+  - {source: api#/components/schemas/Route, target: Route, direction: toTarget}
+  - {source: api#/components/schemas/Booking, target: Booking, direction: toTarget}

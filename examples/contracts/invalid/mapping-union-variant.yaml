@@ -1,0 +1,18 @@
+# expect: RIALTO-P050
+# capabilities: domain.union, domain.value-object, mapping.direction.reverse, mapping.union
+# Pairs of variants without a mapping of their own in each direction (M3.10, M4.1): express, which has no properties,
+# has none, and standard only toward the contract, in a union mapping that goes both ways.
+rialto: "1.0.0"
+info: {name: mapping-union-variant, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/nested.json, version: 1.0.0, status: current}
+types:
+  Express: {kind: value}
+  Standard: {kind: value, properties: {days: {type: int32}}}
+  Delivery: {kind: union, discriminator: method, variants: {express: Express, standard: Standard}}
+mappings:
+  - {source: api#/components/schemas/Standard, target: Standard, direction: toTarget}
+  - source: api#/components/schemas/Delivery
+    target: Delivery
+    direction: both
+    variants: {express: express, standard: standard}

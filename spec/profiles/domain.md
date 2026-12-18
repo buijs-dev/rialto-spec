@@ -156,14 +156,14 @@ Examples: scenarios S59 of the [Shipment example](../../examples/shipment/README
 
 ### D2. Kinds and identity
 
-Examples: scenarios S01, S27, S32, S35, S37 of the [Shipment example](../../examples/shipment/README.md#6-scenarios); test contracts [`invalid/missing-identity.yaml`](../../examples/contracts/invalid/missing-identity.yaml), [`invalid/ownership.yaml`](../../examples/contracts/invalid/ownership.yaml), [`invalid/union-kinds.yaml`](../../examples/contracts/invalid/union-kinds.yaml), [`valid/domain.yaml`](../../examples/contracts/valid/domain.yaml), [`valid/starter.yaml`](../../examples/contracts/valid/starter.yaml).
+Examples: scenarios S01, S27, S32, S35, S37 of the [Shipment example](../../examples/shipment/README.md#6-scenarios); test contracts [`invalid/missing-identity.yaml`](../../examples/contracts/invalid/missing-identity.yaml), [`invalid/ownership.yaml`](../../examples/contracts/invalid/ownership.yaml), [`invalid/union-kinds.yaml`](../../examples/contracts/invalid/union-kinds.yaml), [`invalid/union-wraps.yaml`](../../examples/contracts/invalid/union-wraps.yaml), [`valid/domain.yaml`](../../examples/contracts/valid/domain.yaml), [`valid/starter.yaml`](../../examples/contracts/valid/starter.yaml).
 
 - **D2.1** A type MUST have exactly one kind. Generated code MUST NOT require a shared base class.
 - **D2.2** An entity MUST declare its identity. An unresolved or unsupported composite identity MUST be rejected. An identity is unresolved when it names a property the entity does not have, or when it leads back to the entity itself, directly or through the identity or properties of another type (`RIALTO-P001`).
 - **D2.3** Generated code MUST use the declared identity and MUST NOT substitute a storage key, object address or list position for it.
 - **D2.4** A value object MUST NOT get its own lifecycle, identity or storage because it appears as a property. Entity-only keys on a value object MUST be rejected (`RIALTO-K002`). A property of a value object MAY be `relation: reference` (L1.8), never `relation: owned` (`RIALTO-P048`).
 - **D2.5** A projection MUST name its source. It MUST NOT acquire write semantics because it exposes an identity or entity-like properties.
-- **D2.6** The variants of a union MUST all be entities or all be value objects, and MUST NOT be unions themselves. A union of entities MUST have one identity type shared by all variants.
+- **D2.6** The variants of a union MUST all be entities or all be value objects, and MUST NOT be unions themselves. A value object variant MUST NOT declare `wraps`: a variant is an object, which holds the discriminator (K2.8). A union of entities MUST have one identity type shared by all variants.
 
 ### D3. Properties, constraints and relationships
 

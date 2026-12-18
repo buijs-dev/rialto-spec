@@ -1,0 +1,9 @@
+# expect: RIALTO-P002
+# capabilities: domain.union, domain.value-object
+# A variant that wraps a scalar cannot hold the discriminator: a variant is an object (D2.6, K2.8).
+rialto: "1.0.0"
+info: {name: union-wraps, version: 1.0.0}
+types:
+  Code: {kind: value, wraps: string}
+  Dot: {kind: value}
+  Shape: {kind: union, discriminator: kind, variants: {code: Code, dot: Dot}}

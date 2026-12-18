@@ -77,6 +77,25 @@ comes with the profile of its slice: slice 1 brings domain and mapping.
   `date-time`, or a list and a string. A generator supports each pair of the table without a converter, also when it
   gives a form a richer class, such as a URI for a `string` with `format: uri` (M3.1); it makes no other pair work
   without one. A contract that is valid is so for every generator.
+- A nested value and each pair of union variants need a mapping of their own, in each direction the entry declares
+  (M4.1): a tool rejects a value object, entity, projection or union whose schema is inline or a `$ref` to a schema
+  that no entry maps with it (`RIALTO-P052`, M3.13), and a pair of variants without a mapping of its own
+  (`RIALTO-P050`, M3.10), also a variant without properties. Between two contract types, and between two schemas of
+  which one has `properties`, a nested value needs one too. Before, the contract left this to the generator, so one
+  could map by equal names and another fail.
+- A property with `relation: reference` has the form of the identity of its entity, or of the entity itself
+  (M3.13). In the second form the entity maps through a mapping of its own, so a tool rejects an inline schema or a
+  `$ref` to a schema that no entry maps with the entity (`RIALTO-P052`). Before, M3.13 named only the identity,
+  while the Shipment example sends the entity.
+- A schema whose types contradict each other, such as an `allOf` of a `string` and an `integer`, admits no value
+  but null (M3.13): it corresponds to any value when it admits null, and to none when it does not
+  (`RIALTO-P052`). A declaration that only annotates a property, such as a `description` in an `allOf`, does not
+  change which schema its `$ref` points at. Before, tools could decide either case differently.
+- A reference to an entity whose identity has more than one property is sent as an object, which maps through a
+  mapping of its own with the entity (M3.13, M4.1, `RIALTO-P052`). Before, any object schema passed as such an
+  identity, also one without its properties.
+- A union variant MUST NOT be a value object with `wraps` (D2.6, `RIALTO-P002`): a variant is an object, which holds
+  the discriminator (K2.8).
 - The Shipment example and the support documents `api.json`, `starter.json` and `coverage.json` declare
   `format: int32` on the integers that hold an `int32`. An `integer` without a format fits any `int64` (M3.13).
 - `jsonschema` sources: a contract can map a type onto a schema in a JSON Schema document of its own (draft-07,

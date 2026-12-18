@@ -1,0 +1,22 @@
+# expect: RIALTO-P052
+# capabilities: domain.value-object, mapping.collection, mapping.direction.reverse, mapping.nested
+# Nested values without a mapping of their own in each direction (M3.13, M4.1): an inline schema, a list of a
+# schema that is mapped toward the contract only, in a mapping that goes both ways, and two different types of the
+# contract.
+rialto: "1.0.0"
+info: {name: mapping-nested, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/nested.json, version: 1.0.0, status: current}
+types:
+  Address: {kind: value, properties: {street: {type: string}}}
+  Letter:
+    kind: value
+    properties:
+      sender: {type: Address}
+      stops: {type: list<Address>}
+  Stop: {kind: value, properties: {street: {type: string}}}
+  Postcard: {kind: value, properties: {sender: {type: Stop}}}
+mappings:
+  - {source: api#/components/schemas/Address, target: Address, direction: toTarget}
+  - {source: api#/components/schemas/Letter, target: Letter, direction: both}
+  - {source: Letter, target: Postcard, direction: toTarget}

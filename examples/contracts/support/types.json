@@ -28,6 +28,14 @@
           "label": {"type": "array", "items": {"type": "string"}},
           "contact": {"type": "string", "format": "email"}
         }
+      },
+      "Tally": {
+        "type": "object",
+        "required": ["count"],
+        "properties": {
+          "count": {"allOf": [{"type": "string"}, {"type": "integer"}]},
+          "cleared": {"type": "null"}
+        }
       }
     }
   }
