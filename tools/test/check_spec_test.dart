@@ -47,10 +47,7 @@ void main() {
     test('identifiers count up per group', () {
       edit(repository, 'spec/core.md', '- **C1.2** ', '- **C1.9** ');
 
-      expect(
-        errors(),
-        contains(startsWith('spec/core.md: C1: expected sequential identifiers [C1.1, C1.2, C1.3')),
-      );
+      expect(errors(), contains(startsWith('spec/core.md: C1: expected sequential identifiers [C1.1, C1.2, C1.3')));
     });
 
     test('a lowercase key word', () {
@@ -101,10 +98,9 @@ void main() {
     test('an invalid test contract that expects a code the table does not have', () {
       edit(repository, 'examples/contracts/invalid/unknown-key.yaml', 'RIALTO-K002', 'RIALTO-K999');
 
-      expect(
-        errors(),
-        ["examples/contracts/invalid/unknown-key.yaml: expects undocumented diagnostic code 'RIALTO-K999'"],
-      );
+      expect(errors(), [
+        "examples/contracts/invalid/unknown-key.yaml: expects undocumented diagnostic code 'RIALTO-K999'",
+      ]);
     });
 
     test('every expected code is checked, not only the first', () {
@@ -115,10 +111,9 @@ void main() {
         '# expect: RIALTO-K002\n# expect: RIALTO-K997\n',
       );
 
-      expect(
-        errors(),
-        ["examples/contracts/invalid/unknown-key.yaml: expects undocumented diagnostic code 'RIALTO-K997'"],
-      );
+      expect(errors(), [
+        "examples/contracts/invalid/unknown-key.yaml: expects undocumented diagnostic code 'RIALTO-K997'",
+      ]);
     });
 
     test('a test contract over several files is checked through its root', () {

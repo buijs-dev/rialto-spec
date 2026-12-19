@@ -15,7 +15,7 @@ void main() {
 
   test('the repository is up to date, and a second run changes nothing', () {
     final before = {
-      for (final path in ['spec/core.md', 'spec/contract.md']) path: read(path)
+      for (final path in ['spec/core.md', 'spec/contract.md']) path: read(path),
     };
 
     final groups = writeExampleLinks(repository);
