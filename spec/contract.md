@@ -117,7 +117,7 @@ The merged contract, without `include`, is the **bundled form**. It is the excha
 
 ## Types
 
-Every type has one JSON representation, used wherever a value crosses a process boundary (HTTP bodies, query values, cursors in readable form). An OpenAPI document may only narrow it, for example by sending an `int64` as a string.
+Every type has one JSON representation, the form a generator writes, used wherever a value crosses a process boundary (HTTP bodies, query values, cursors in readable form). An OpenAPI document may only narrow it, for example by sending an `int64` as a string.
 
 **Scalars**
 
@@ -130,16 +130,20 @@ Every type has one JSON representation, used wherever a value crosses a process 
 | `string` | Unicode text | string |
 | `uuid` | UUID ([RFC 9562](https://www.rfc-editor.org/rfc/rfc9562)) | string, lowercase on output |
 | `date` | calendar date | `full-date` ([RFC 3339](https://www.rfc-editor.org/rfc/rfc3339)): `2026-10-31` |
-| `time` | local time of day | `partial-time` (RFC 3339): `09:30:00` |
-| `localDateTime` | date and time without offset or zone | `full-date "T" partial-time` (ISO 8601): `2026-10-31T09:30:00` |
-| `instant` | point in time | `date-time` (RFC 3339); output in UTC with `Z` |
-| `offsetDateTime` | point in time with its UTC offset | `date-time` (RFC 3339), offset kept: `2026-10-31T09:30:00+01:00` |
-| `zonedDateTime` | point in time in a named time zone | RFC 3339 with time zone suffix ([RFC 9557](https://www.rfc-editor.org/rfc/rfc9557)): `2026-10-31T09:30:00+01:00[Europe/Amsterdam]` |
-| `duration` | exact amount of time | ISO 8601 duration with days, hours, minutes and seconds only, a day being 86 400 s: `P1DT2H30M` |
-| `period` | calendar amount | ISO 8601 duration with years, months and days only: `P1Y2M10D` |
+| `time` | local time of day, to the nanosecond | `partial-time` (RFC 3339): `09:30:00`, `09:30:00.25` |
+| `localDateTime` | date and time without offset or zone, to the nanosecond | `full-date "T" partial-time` (ISO 8601): `2026-10-31T09:30:00` |
+| `instant` | point in time, to the nanosecond | `date-time` (RFC 3339) in UTC with `Z`: `2026-10-31T08:30:00Z` |
+| `offsetDateTime` | point in time with its UTC offset | `date-time` (RFC 3339), offset kept, `Z` for UTC: `2026-10-31T09:30:00+01:00` |
+| `zonedDateTime` | point in time in a time zone | `date-time` (RFC 3339) with the zone in brackets ([RFC 9557](https://www.rfc-editor.org/rfc/rfc9557)): `2026-10-31T09:30:00+01:00[Europe/Amsterdam]` |
+| `duration` | exact amount of time, to the nanosecond | ISO 8601 duration with days, hours, minutes and seconds only, a day being 86 400 s: `P1DT2H30M`, `-PT1M30S` |
+| `period` | calendar amount | ISO 8601 duration with years, months and days only: `P1Y2M10D`, `-P1M` |
 | `bytes` | binary data | base64 ([RFC 4648](https://www.rfc-editor.org/rfc/rfc4648) §4) |
 | `json` | any JSON value, not interpreted | the value itself ([RFC 8259](https://www.rfc-editor.org/rfc/rfc8259)) |
 | `binary` | a stream of bytes with a media type, such as a photo or a PDF | none: a whole request or response body, or a part of `multipart/form-data` (REST, R7) |
+
+For dates and times, a generator also reads the other forms of
+[dates and times on the wire](#dates-and-times-on-the-wire): those that the standard date and time libraries of
+common platforms write for the same values (K2.13).
 
 **Type expressions.** The `type` of a property is a scalar, a named type, or a collection of one of these (K2.12):
 
@@ -211,6 +215,47 @@ Shipment:
   properties:
     note: {type: string, nullable: true, description: Free note for the driver.}
 ```
+
+### Dates and times on the wire
+
+A generator writes strictly and reads leniently, and never accepts a value that is not valid (K2.13, K2.14).
+
+**Written form.** For `time`, `localDateTime`, `instant`, `offsetDateTime` and `zonedDateTime`:
+
+- the seconds always, and a fraction only when it is not zero, without trailing zeros: `09:30:00`, `09:30:00.12`;
+- `T` and `Z` in upper case;
+- an offset as `Z` for UTC, else `±HH:MM`, and `±HH:MM:SS` only when its seconds are not zero;
+- the zone of a `zonedDateTime` always in brackets, also when the zone is a fixed offset, which is then written as
+  `±HH:MM` or `±HH:MM:SS`: `…+01:00[+01:00]`, `…Z[+00:00]`.
+
+For `duration` and `period`: only the parts that are not zero, `PT0S` and `P0D` for zero, a negative amount with one
+`-` in front (`-PT1M30S`), and a `period` without weeks.
+
+**Also read.** A generator reads the written form and these, and rejects any other text:
+
+- the seconds left out when they are zero: `09:30`, `2026-10-31T09:30+01:00`;
+- a fraction of one to nine digits, also with trailing zeros: `09:30:00.120`;
+- `T` and `Z` in lower case;
+- an offset of `±HH:MM:SS`; `-00:00` is UTC;
+- an `instant` with any offset: it is the point in time the offset names;
+- for a `zonedDateTime`:
+  - no zone, when the zone is a fixed offset: the zone is then the offset;
+  - a zone that is a name of the IANA time zone database, or an offset `±HH:MM` or `±HH:MM:SS`;
+  - `UTC`, `GMT` or `UT` directly followed by an offset, such as `UTC+01:00`: the zone is that offset;
+  - a critical flag `!` before the zone;
+  - after the zone, the suffix tags of RFC 9557: `u-ca=iso8601` and an elective tag of another key are ignored; a tag
+    for another calendar, and a critical tag of another key, are rejected;
+- for a `duration`, a `-` in front of each part instead of the whole, the same for every part: `PT-1M-30S`;
+- for a `period`, a `-` in front of each part instead of the whole, the same for every part, and weeks, each seven
+  days: `P2W` is `P14D`.
+
+**Values.** A year is within 0000..9999, a minute has no second 60, a fraction of a second has at most nine digits, an
+offset is within ±18:00, the parts of a `period` all have one sign: `P1Y-2M` is no value, and a `duration` is within
+±9 223 372 036.854775807 seconds, 2^63 − 1 nanoseconds, or some 292 years: `P106751DT23H47M16.854775807S` is the
+longest (K2.14).
+
+The vectors in [`examples/types/date-time-values.json`](../examples/types/date-time-values.json) give, per type, texts
+that a generator reads, the form it writes for each, and texts it rejects.
 
 ## Standard diagnostic codes
 
@@ -354,6 +399,8 @@ Examples: scenarios S27, S28 of the [Shipment example](../examples/shipment/READ
 - **K2.10** A `json` value MUST pass through as the same JSON value: numbers keep their exact value (K2.1) and no member is added or dropped. It has no constraints, and it MUST NOT be a query field.
 - **K2.11** A `binary` property MUST declare `maxSize` and MUST NOT be an element of a collection, a map value or a query field. It has no JSON representation: a type or shape that an operation carries as JSON MUST NOT contain one (`RIALTO-P021`).
 - **K2.12** A type expression MUST follow the rules for type expressions in [types](#types), and so MUST the scalar of `wraps`, which is never `binary`. A tool MUST reject one that does not (`RIALTO-K006`), such as `list<list<int32>>`, `string?`, `map<boolean, string>`, `map<Point, string>` for a value `Point`, `decimal(2,3)`, `decimal(39,2)`, `decimal(10)`, `decimal(010,2)` or `list< string >`. The restrictions on `binary` in collections and maps are K2.11 (`RIALTO-P021`).
+- **K2.13** Generated code MUST write a value of a date or time type in the written form of [dates and times on the wire](#dates-and-times-on-the-wire), so that equal values have the same text. It MUST read that form and each form listed there as also read, and MUST reject any other text. It MUST NOT write a form that it only reads.
+- **K2.14** Generated code MUST reject a value of a date or time type outside the values of [dates and times on the wire](#dates-and-times-on-the-wire), when it reads one and when it would write one, and MUST NOT round it to one that fits. It MUST keep a value to the nanosecond (K2.1), with a representation of its own where the date and time type of its platform keeps less.
 
 ### K3. Descriptions
 
@@ -393,6 +440,8 @@ Examples: test contracts [`invalid/duplicate-name.yaml`](../examples/contracts/i
 - **No generator configuration in the contract.** The contract is shared between languages; package names and code style are not.
 - **A JSON Schema, not prose only (K1.7).** Every language has a JSON Schema validator, so generators reject malformed contracts identically.
 - **One JSON form per type (K2).** A backend and a frontend only agree on a value if they agree on its text. RFC 3339, RFC 9557, ISO 8601 and RFC 4648 already define these forms.
+- **Write strictly, read leniently, accept only valid values (K2.13).** A contract is implemented on several platforms, each with its own standard date and time library. Those libraries agree on the values but not on every detail of the text: some leave out seconds that are zero, write a fraction in groups of three digits, leave out a zone that is a fixed offset, or put a sign before each part of a duration. A specification that rejected those forms would make the default output of a platform invalid, and every implementation would need a formatter of its own to work with the others. Reading each form that such a library writes for a valid value, and writing one form that all of them read, lets the defaults work together, and equal values keep one text. Every form read is one of ISO 8601, RFC 3339 or RFC 9557, so reading leniently never accepts text that is no date or time.
+- **Values that every platform holds (K2.14).** A value that one platform cannot hold, such as a year beyond 9999 or a period of one year minus two months, fails there, far from where it was made. Rejecting it where it is written puts the error at its source, as K2.9 does for NaN. Nanoseconds are the finest precision that common date and time libraries keep, and a representation that keeps less would round a value it received (K2.1). The bound of a `duration` is the smallest of the common types that keep nanoseconds, a signed 64-bit count of them, as Go's `time.Duration` has it; Java's `Duration`, JavaScript's `Temporal.Duration` and Dart's `Duration` on the VM hold more. A bound as wide as the years of an `instant` would make such a type unusable for every value, for durations that do not occur: a span of centuries is a `period` (K2.5).
 - **An uninterpreted `json` type (K2.10).** Some data, such as the raw response of another system kept for later processing, has no schema of its own. A typed contract can only carry it as opaque JSON, and saying so is better than a string with JSON inside.
 - **Exact numbers (K2.1, K2.2).** Amounts of money and identifiers break silently when a JSON parser turns them into doubles. Rounding hides the error instead of reporting it.
 - **Decimals up to 38 digits (K2.12).** 38 is the largest precision SQL Server, Oracle, Snowflake, Db2 and BigQuery store, so a valid contract can be stored on every common database. Money and identifiers never need more. Every platform can hold 38 digits exactly, if not always natively (.NET `decimal` holds 28). A plain `decimal` has no limit, for a contract that leaves the precision to its sources.

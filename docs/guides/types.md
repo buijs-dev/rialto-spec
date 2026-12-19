@@ -15,7 +15,8 @@ facts once daylight saving time changes.
 The types of the contract format give every value one JSON representation, with four properties:
 
 - **One form per type.** The forms are those of existing standards: RFC 3339, RFC 9557, ISO 8601, RFC 4648 and
-  RFC 8259.
+  RFC 8259. A generator writes that form, and reads the other forms of a date or time that standard libraries write
+  for the same value (K2.13).
 - **Exact values.** An `int64` or a `decimal` never passes through binary floating point (K2.1). A `decimal(p,s)` value
   that does not fit is rejected, not rounded (K2.2).
 - **No implicit conversions.** An `instant`, an `offsetDateTime` and a `zonedDateTime` are different types, and the
@@ -36,12 +37,12 @@ The types of the contract format give every value one JSON representation, with 
 | `string` | Unicode text | string |
 | `uuid` | UUID (RFC 9562) | string, lowercase on output |
 | `date` | calendar date | `2026-10-31` |
-| `time` | local time of day | `09:30:00` |
-| `localDateTime` | date and time without offset or zone | `2026-10-31T09:30:00` |
-| `instant` | point in time | RFC 3339 `date-time`, written in UTC with `Z` |
+| `time` | local time of day, to the nanosecond | `09:30:00` |
+| `localDateTime` | date and time without offset or zone, to the nanosecond | `2026-10-31T09:30:00` |
+| `instant` | point in time, to the nanosecond | RFC 3339 `date-time`, written in UTC with `Z` |
 | `offsetDateTime` | point in time with its UTC offset | `2026-10-31T09:30:00+01:00` |
-| `zonedDateTime` | point in time in a named time zone | `2026-10-31T09:30:00+01:00[Europe/Amsterdam]` |
-| `duration` | exact amount of time | days, hours, minutes and seconds only: `P1DT2H30M` |
+| `zonedDateTime` | point in time in a time zone | `2026-10-31T09:30:00+01:00[Europe/Amsterdam]` |
+| `duration` | exact amount of time, to the nanosecond | days, hours, minutes and seconds only: `P1DT2H30M` |
 | `period` | calendar amount | years, months and days only: `P1Y2M10D` |
 | `bytes` | binary data | base64 |
 | `json` | any JSON value, not interpreted | the value itself |
@@ -49,6 +50,28 @@ The types of the contract format give every value one JSON representation, with 
 
 The full table, with the standard behind each form, is in [Types](../../spec/contract.md#types). An OpenAPI document
 may only narrow a form, for example by sending an `int64` as a string.
+
+### Dates and times: written strictly, read leniently
+
+A contract is implemented on several platforms, and the standard date and time library of each writes the same value
+in its own detail: one leaves out seconds that are zero, another writes a fraction in groups of three digits, or
+leaves out a zone that is a fixed offset. A generator therefore writes one form, and reads each form that such a
+library writes for a valid value ([dates and times on the wire](../../spec/contract.md#dates-and-times-on-the-wire),
+K2.13). It never accepts a value that is not valid (K2.14).
+
+| Written | Also read |
+|---|---|
+| `09:30:00` | `09:30` |
+| `09:30:00.12` | `09:30:00.120` |
+| `2026-10-31T08:30:00Z` (an `instant`) | `2026-10-31t08:30z`, `2026-10-31T09:30:00+01:00` |
+| `…+01:00[+01:00]` (a `zonedDateTime`) | `…+01:00`, `…+01:00[UTC+01:00]` |
+| `…+01:00[Europe/Amsterdam]` | `…+01:00[!Europe/Amsterdam]`, `…+01:00[Europe/Amsterdam][u-ca=iso8601]` |
+| `-PT1M30S` | `PT-1M-30S` |
+| `P14D` | `P2W` |
+
+Two equal values are always written as the same text. The vectors in
+[`examples/types/date-time-values.json`](../../examples/types/date-time-values.json) list, per type, what is read,
+what is written for it, and what is rejected; a generator can test itself against them.
 
 ### Type expressions
 
@@ -166,6 +189,12 @@ full list is in [Types](../../spec/contract.md#types).
 | An `int64` or `decimal` value that is a JSON number | Represented exactly, not through binary floating point (K2.1). |
 | A `float64` that is NaN or infinite | Never produced; encoding one fails (K2.9). |
 | A `duration` with years or months, a `period` with hours | Rejected (K2.5). |
+| A time without seconds, such as `09:30` | Read as `09:30:00`, and written so (K2.13). |
+| A `zonedDateTime` without a zone, such as `2026-10-31T09:30:00+01:00` | Read with the offset as its zone, and written as `…+01:00[+01:00]` (K2.13). |
+| A year beyond 9999, a second 60, a fraction of more than nine digits, an offset beyond ±18:00 | Rejected, never rounded (K2.14). |
+| A `period` with parts of two signs, such as `P1Y-2M` | Rejected: not every platform can hold it (K2.14). |
+| A `duration` beyond ±9 223 372 036.854775807 s (2^63 − 1 ns, some 292 years), such as `P106752D` | Rejected: not every platform can hold it (K2.14). |
+| A value finer than the date and time type of a platform keeps | Kept to the nanosecond, with a representation of its own (K2.14). |
 | An `instant` is written | Always in UTC with `Z` (K2.3). |
 | A `date` or `localDateTime` turned into a point in time | Only with a declared time zone (K2.4). |
 | A value of a closed enum that is not a member | Rejected (K2.7). |
@@ -187,6 +216,12 @@ From the [rationale](../../spec/contract.md#rationale) of the specification:
   doubles. Rounding hides the error instead of reporting it.
 - **Decimals up to 38 digits (K2.12).** The largest precision the common SQL databases store, so a valid contract can
   be stored on each of them. A plain `decimal` has no limit.
+- **Write strictly, read leniently, accept only valid values (K2.13).** The standard date and time libraries of
+  common platforms agree on the values but not on every detail of the text. Rejecting their forms would make the
+  default output of a platform invalid; reading them, and writing one form they all read, lets the defaults work
+  together.
+- **Values that every platform holds (K2.14).** A value one platform cannot hold fails there, far from where it was
+  made. Rejecting it where it is written puts the error at its source.
 - **Instant, offset, zone and local time are different types (K2.3, K2.4).** "09:00 in Amsterdam", "09:00+01:00" and
   "08:00Z" are different facts once daylight saving time or a meeting place changes. Converting implicitly loses the
   difference.
@@ -215,6 +250,8 @@ From the [rationale](../../spec/contract.md#rationale) of the specification:
 | [K2.9](../../spec/contract.md#k2-types) | No NaN or infinite `float64` |
 | [K2.10](../../spec/contract.md#k2-types) | A `json` value passes through unchanged; no constraints; not a query field |
 | [K2.11](../../spec/contract.md#k2-types) | A `binary` has `maxSize`, is not in a collection, map value or query field, and is not carried as JSON |
+| [K2.13](../../spec/contract.md#k2-types) | A date or time is written in one form, and read in each form that standard libraries write for it |
+| [K2.14](../../spec/contract.md#k2-types) | Only values that every platform holds, to the nanosecond, a `duration` within 2^63 − 1 ns; another is rejected, never rounded |
 
 | Code | Meaning |
 |---|---|
