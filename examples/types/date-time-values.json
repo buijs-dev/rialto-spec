@@ -2,81 +2,281 @@
   "description": "Texts of the date and time types (contract format, 'Dates and times on the wire', K2.13, K2.14). A vector with valid: true is read, and written as 'written'; one with valid: false is rejected when it is read. 'reason' says what the vector checks.",
   "vectors": [
     {
-      "type": "time",
+      "type": "date",
+      "text": "2026-10-31",
+      "valid": true,
+      "written": "2026-10-31",
+      "reason": "the written form, its only form"
+    },
+    {
+      "type": "date",
+      "text": "0000-01-01",
+      "valid": false,
+      "reason": "no year 0000 (K2.14)"
+    },
+    {
+      "type": "date",
+      "text": "9999-12-31",
+      "valid": true,
+      "written": "9999-12-31",
+      "reason": "the last day of the year 9999"
+    },
+    {
+      "type": "date",
+      "text": "2024-02-29",
+      "valid": true,
+      "written": "2024-02-29",
+      "reason": "a leap day"
+    },
+    {
+      "type": "date",
+      "text": "2000-02-29",
+      "valid": true,
+      "written": "2000-02-29",
+      "reason": "a leap day of a century divisible by 400"
+    },
+    {
+      "type": "date",
+      "text": "2100-02-29",
+      "valid": false,
+      "reason": "no leap day in a century not divisible by 400"
+    },
+    {
+      "type": "date",
+      "text": "2026-04-31",
+      "valid": false,
+      "reason": "a day that does not exist"
+    },
+    {
+      "type": "date",
+      "text": "2026-13-01",
+      "valid": false,
+      "reason": "no month 13"
+    },
+    {
+      "type": "date",
+      "text": "20261031",
+      "valid": false,
+      "reason": "the basic format of ISO 8601"
+    },
+    {
+      "type": "date",
+      "text": "2026-304",
+      "valid": false,
+      "reason": "an ordinal date"
+    },
+    {
+      "type": "date",
+      "text": "2026-W44-6",
+      "valid": false,
+      "reason": "a week date"
+    },
+    {
+      "type": "date",
+      "text": "2026-10",
+      "valid": false,
+      "reason": "a month without a day"
+    },
+    {
+      "type": "date",
+      "text": "+2026-10-31",
+      "valid": false,
+      "reason": "an expanded year"
+    },
+    {
+      "type": "date",
+      "text": "2026-1-1",
+      "valid": false,
+      "reason": "two digits per month and day"
+    },
+    {
+      "type": "date",
+      "text": "2026-10-31T00:00:00",
+      "valid": false,
+      "reason": "a date has no time"
+    },
+    {
+      "type": "date",
+      "text": "2026-10-31t09:30+01:00",
+      "valid": false,
+      "reason": "a date has no time or offset"
+    },
+    {
+      "type": "date",
+      "text": "0001-01-01",
+      "valid": true,
+      "written": "0001-01-01",
+      "reason": "the first day of the year 0001"
+    },
+    {
+      "type": "date",
+      "text": "0004-02-29",
+      "valid": true,
+      "written": "0004-02-29",
+      "reason": "a leap day of the proleptic Gregorian calendar"
+    },
+    {
+      "type": "date",
+      "text": "0000-02-29",
+      "valid": false,
+      "reason": "no year 0000 (K2.14)"
+    },
+    {
+      "type": "date",
+      "text": "-0001-01-01",
+      "valid": false,
+      "reason": "a negative year"
+    },
+    {
+      "type": "date",
+      "text": "2026-00-01",
+      "valid": false,
+      "reason": "no month 0"
+    },
+    {
+      "type": "date",
+      "text": "2026-01-00",
+      "valid": false,
+      "reason": "no day 0"
+    },
+    {
+      "type": "date",
+      "text": " 2026-10-31",
+      "valid": false,
+      "reason": "a space in front"
+    },
+    {
+      "type": "localTime",
       "text": "09:30:00",
       "valid": true,
       "written": "09:30:00",
       "reason": "the written form"
     },
     {
-      "type": "time",
+      "type": "localTime",
       "text": "09:30",
       "valid": true,
       "written": "09:30:00",
       "reason": "seconds left out when zero"
     },
     {
-      "type": "time",
+      "type": "localTime",
       "text": "09:30:00.120",
       "valid": true,
       "written": "09:30:00.12",
       "reason": "a fraction with trailing zeros"
     },
     {
-      "type": "time",
+      "type": "localTime",
       "text": "09:30:00.000",
       "valid": true,
       "written": "09:30:00",
       "reason": "a fraction of zero"
     },
     {
-      "type": "time",
+      "type": "localTime",
       "text": "23:59:59.999999999",
       "valid": true,
       "written": "23:59:59.999999999",
       "reason": "nine digits, the nanosecond"
     },
     {
-      "type": "time",
+      "type": "localTime",
       "text": "09:30:00.1234567890",
       "valid": false,
       "reason": "ten digits"
     },
     {
-      "type": "time",
+      "type": "localTime",
       "text": "09:30:00.",
       "valid": false,
       "reason": "a point without digits"
     },
     {
-      "type": "time",
+      "type": "localTime",
       "text": "09:30.5",
       "valid": false,
       "reason": "a fraction without seconds"
     },
     {
-      "type": "time",
+      "type": "localTime",
       "text": "24:00:00",
       "valid": false,
       "reason": "no hour 24"
     },
     {
-      "type": "time",
+      "type": "localTime",
       "text": "23:59:60",
       "valid": false,
       "reason": "no second 60 (K2.14)"
     },
     {
-      "type": "time",
+      "type": "localTime",
       "text": "09:30:00Z",
       "valid": false,
       "reason": "a local time has no offset (K2.4)"
     },
     {
-      "type": "time",
+      "type": "localTime",
       "text": "9:30:00",
       "valid": false,
       "reason": "two digits per field"
+    },
+    {
+      "type": "localTime",
+      "text": "09:30:00,5",
+      "valid": false,
+      "reason": "a comma for the point"
+    },
+    {
+      "type": "localTime",
+      "text": "093000",
+      "valid": false,
+      "reason": "the basic format of ISO 8601"
+    },
+    {
+      "type": "localTime",
+      "text": "2026-10-31t09:30+01:00",
+      "valid": false,
+      "reason": "a time has no date or offset"
+    },
+    {
+      "type": "localTime",
+      "text": "00:00:00",
+      "valid": true,
+      "written": "00:00:00",
+      "reason": "midnight"
+    },
+    {
+      "type": "localTime",
+      "text": "00:00",
+      "valid": true,
+      "written": "00:00:00",
+      "reason": "midnight without seconds"
+    },
+    {
+      "type": "localTime",
+      "text": "09:60:00",
+      "valid": false,
+      "reason": "no minute 60"
+    },
+    {
+      "type": "localTime",
+      "text": "09:30:00+01:00",
+      "valid": false,
+      "reason": "a local time has no offset (K2.4)"
+    },
+    {
+      "type": "localTime",
+      "text": "09:30:00 ",
+      "valid": false,
+      "reason": "a space after it"
+    },
+    {
+      "type": "localTime",
+      "text": "٠9:30:00",
+      "valid": false,
+      "reason": "a digit that is not ASCII"
     },
     {
       "type": "localDateTime",
@@ -115,6 +315,25 @@
       "text": "+10000-01-01T00:00:00",
       "valid": false,
       "reason": "a year beyond 9999 (K2.14)"
+    },
+    {
+      "type": "localDateTime",
+      "text": "2026-10-31t09:30+01:00",
+      "valid": false,
+      "reason": "a local date-time has no offset (K2.4)"
+    },
+    {
+      "type": "localDateTime",
+      "text": "2026-10-31T09:30:00.120",
+      "valid": true,
+      "written": "2026-10-31T09:30:00.12",
+      "reason": "a fraction with trailing zeros"
+    },
+    {
+      "type": "localDateTime",
+      "text": "2026-10-31T09:30:00Z",
+      "valid": false,
+      "reason": "a local date-time has no offset (K2.4)"
     },
     {
       "type": "instant",
@@ -164,6 +383,55 @@
       "reason": "a date is no point in time (K2.4)"
     },
     {
+      "type": "instant",
+      "text": "2026-10-31t09:30+01:00",
+      "valid": true,
+      "written": "2026-10-31T08:30:00Z",
+      "reason": "a lower-case t, seconds left out, and an offset"
+    },
+    {
+      "type": "instant",
+      "text": "1930-05-01T12:00:00+00:19:32",
+      "valid": false,
+      "reason": "an offset with seconds, also for an instant (K2.14)"
+    },
+    {
+      "type": "instant",
+      "text": "2016-12-31T23:59:60Z",
+      "valid": false,
+      "reason": "no second 60, also for a leap second (K2.14)"
+    },
+    {
+      "type": "instant",
+      "text": "20261031T083000Z",
+      "valid": false,
+      "reason": "the basic format of ISO 8601"
+    },
+    {
+      "type": "instant",
+      "text": "9999-12-31T23:30:00-01:00",
+      "valid": false,
+      "reason": "beyond the year 9999 in UTC (K2.14)"
+    },
+    {
+      "type": "instant",
+      "text": "0001-01-01T00:30:00+01:00",
+      "valid": false,
+      "reason": "before the year 0001 in UTC (K2.14)"
+    },
+    {
+      "type": "instant",
+      "text": "2026-10-31T09:30:00+14:01",
+      "valid": false,
+      "reason": "an offset beyond ±14:00 (K2.14)"
+    },
+    {
+      "type": "instant",
+      "text": "2026-10-31T09:30:00+01:00[Europe/Amsterdam]",
+      "valid": false,
+      "reason": "an instant has no zone"
+    },
+    {
       "type": "offsetDateTime",
       "text": "2026-10-31T09:30:00+01:00",
       "valid": true,
@@ -187,22 +455,20 @@
     {
       "type": "offsetDateTime",
       "text": "1930-05-01T12:00:00+00:19:32",
-      "valid": true,
-      "written": "1930-05-01T12:00:00+00:19:32",
-      "reason": "an offset with seconds is kept"
+      "valid": false,
+      "reason": "an offset with seconds: an offset is a whole number of minutes (K2.14)"
     },
     {
       "type": "offsetDateTime",
       "text": "2026-10-31T09:30:00+18:00",
-      "valid": true,
-      "written": "2026-10-31T09:30:00+18:00",
-      "reason": "the largest offset"
+      "valid": false,
+      "reason": "an offset beyond ±14:00 (K2.14)"
     },
     {
       "type": "offsetDateTime",
       "text": "2026-10-31T09:30:00+18:01",
       "valid": false,
-      "reason": "an offset beyond ±18:00 (K2.14)"
+      "reason": "an offset beyond ±14:00 (K2.14)"
     },
     {
       "type": "offsetDateTime",
@@ -227,6 +493,83 @@
       "text": "2026-10-31T09:30:00+01:00[Europe/Amsterdam]",
       "valid": false,
       "reason": "a zone is no part of an offsetDateTime"
+    },
+    {
+      "type": "offsetDateTime",
+      "text": "2026-10-31t09:30+01:00",
+      "valid": true,
+      "written": "2026-10-31T09:30:00+01:00",
+      "reason": "a lower-case t and seconds left out, with an offset"
+    },
+    {
+      "type": "offsetDateTime",
+      "text": "2026-10-31T09:30:00-00:00",
+      "valid": true,
+      "written": "2026-10-31T09:30:00Z",
+      "reason": "-00:00 is UTC, written as Z"
+    },
+    {
+      "type": "offsetDateTime",
+      "text": "2026-10-31T09:30:00+01:00:00",
+      "valid": false,
+      "reason": "an offset with seconds, also when they are zero"
+    },
+    {
+      "type": "offsetDateTime",
+      "text": "2026-10-31 09:30:00+01:00",
+      "valid": false,
+      "reason": "a space for T"
+    },
+    {
+      "type": "offsetDateTime",
+      "text": "2026-10-31T09:30:00+14:00",
+      "valid": true,
+      "written": "2026-10-31T09:30:00+14:00",
+      "reason": "the largest offset"
+    },
+    {
+      "type": "offsetDateTime",
+      "text": "2026-10-31T09:30:00-14:00",
+      "valid": true,
+      "written": "2026-10-31T09:30:00-14:00",
+      "reason": "the smallest offset"
+    },
+    {
+      "type": "offsetDateTime",
+      "text": "2026-10-31T08:30:00z",
+      "valid": true,
+      "written": "2026-10-31T08:30:00Z",
+      "reason": "a lower-case z"
+    },
+    {
+      "type": "offsetDateTime",
+      "text": "2026-10-31T09:30:00+14:01",
+      "valid": false,
+      "reason": "an offset beyond ±14:00 (K2.14)"
+    },
+    {
+      "type": "offsetDateTime",
+      "text": "2026-10-31T09:30:00-14:01",
+      "valid": false,
+      "reason": "an offset beyond ±14:00 (K2.14)"
+    },
+    {
+      "type": "offsetDateTime",
+      "text": "2026-10-31T09:30:00+01:60",
+      "valid": false,
+      "reason": "no minute 60 in an offset"
+    },
+    {
+      "type": "offsetDateTime",
+      "text": "0001-01-01T00:30:00+01:00",
+      "valid": false,
+      "reason": "before the year 0001 in UTC (K2.14)"
+    },
+    {
+      "type": "offsetDateTime",
+      "text": "9999-12-31T23:30:00-01:00",
+      "valid": false,
+      "reason": "beyond the year 9999 in UTC (K2.14)"
     },
     {
       "type": "zonedDateTime",
@@ -320,15 +663,14 @@
     {
       "type": "zonedDateTime",
       "text": "1930-05-01T12:00:00+00:19:32[Europe/Amsterdam]",
-      "valid": true,
-      "written": "1930-05-01T12:00:00+00:19:32[Europe/Amsterdam]",
-      "reason": "an offset with seconds is kept"
+      "valid": false,
+      "reason": "an offset with seconds: an offset is a whole number of minutes (K2.14)"
     },
     {
       "type": "zonedDateTime",
-      "text": "2026-10-31T09:30:00-05:00[America/Argentina/Buenos_Aires]",
+      "text": "2026-10-31T09:30:00-03:00[America/Argentina/Buenos_Aires]",
       "valid": true,
-      "written": "2026-10-31T09:30:00-05:00[America/Argentina/Buenos_Aires]",
+      "written": "2026-10-31T09:30:00-03:00[America/Argentina/Buenos_Aires]",
       "reason": "a zone name of three parts"
     },
     {
@@ -354,6 +696,160 @@
       "text": "2026-10-31T09:30:00[Europe/Amsterdam]",
       "valid": false,
       "reason": "a zone without an offset"
+    },
+    {
+      "type": "zonedDateTime",
+      "text": "2026-10-31t09:30+01:00",
+      "valid": true,
+      "written": "2026-10-31T09:30:00+01:00[+01:00]",
+      "reason": "a lower-case t, seconds left out, and no zone"
+    },
+    {
+      "type": "zonedDateTime",
+      "text": "2026-10-31T09:30:00+01:00[+01:00][u-ca=iso8601]",
+      "valid": true,
+      "written": "2026-10-31T09:30:00+01:00[+01:00]",
+      "reason": "a fixed zone with a suffix tag"
+    },
+    {
+      "type": "zonedDateTime",
+      "text": "2026-10-31T09:30:00+01:00[u-ca=iso8601]",
+      "valid": false,
+      "reason": "a suffix tag without a zone: tags follow a zone (K2.13)"
+    },
+    {
+      "type": "zonedDateTime",
+      "text": "2026-10-31T09:30:00+01:00[u-ca=iso8601][Europe/Amsterdam]",
+      "valid": false,
+      "reason": "a suffix tag before the zone"
+    },
+    {
+      "type": "zonedDateTime",
+      "text": "2026-10-31T09:30:00+01:00[+02:00]",
+      "valid": false,
+      "reason": "a fixed zone other than the offset (K2.14)"
+    },
+    {
+      "type": "zonedDateTime",
+      "text": "2026-10-31T09:30:00+01:00[+01:00:00]",
+      "valid": false,
+      "reason": "a fixed zone with seconds"
+    },
+    {
+      "type": "zonedDateTime",
+      "text": "2026-10-31T09:30:00+01:00[UTC+01:00:00]",
+      "valid": false,
+      "reason": "UTC followed by an offset with seconds"
+    },
+    {
+      "type": "zonedDateTime",
+      "text": "2026-10-31T09:30:00+01:00[UT+01:00]",
+      "valid": true,
+      "written": "2026-10-31T09:30:00+01:00[+01:00]",
+      "reason": "UT followed by an offset is that offset"
+    },
+    {
+      "type": "zonedDateTime",
+      "text": "2026-10-31T09:30:00+01:00[!+01:00]",
+      "valid": true,
+      "written": "2026-10-31T09:30:00+01:00[+01:00]",
+      "reason": "a critical flag before a fixed zone"
+    },
+    {
+      "type": "zonedDateTime",
+      "text": "2026-10-31T08:30:00Z[-00:00]",
+      "valid": true,
+      "written": "2026-10-31T08:30:00Z[+00:00]",
+      "reason": "-00:00 as a fixed zone is UTC"
+    },
+    {
+      "type": "zonedDateTime",
+      "text": "2026-10-31T08:30:00-00:00",
+      "valid": true,
+      "written": "2026-10-31T08:30:00Z[+00:00]",
+      "reason": "-00:00 without a zone is UTC"
+    },
+    {
+      "type": "zonedDateTime",
+      "text": "2026-10-31T09:30:00+01:00[Etc/GMT-1]",
+      "valid": true,
+      "written": "2026-10-31T09:30:00+01:00[Etc/GMT-1]",
+      "reason": "a zone name with a sign and a digit"
+    },
+    {
+      "type": "zonedDateTime",
+      "text": "2026-10-31T09:30:00+01:00[Europe/Amsterdam][!u-ca=iso8601]",
+      "valid": true,
+      "written": "2026-10-31T09:30:00+01:00[Europe/Amsterdam]",
+      "reason": "the ISO calendar with a critical flag"
+    },
+    {
+      "type": "zonedDateTime",
+      "text": "2026-10-31T09:30:00+01:00[Europe/Amsterdam][u-ca=iso8601][u-ca=iso8601]",
+      "valid": true,
+      "written": "2026-10-31T09:30:00+01:00[Europe/Amsterdam]",
+      "reason": "a key more than once"
+    },
+    {
+      "type": "zonedDateTime",
+      "text": "2026-10-31T09:30:00+01:00[Europe/Amsterdam][x-a=1][x-b=2]",
+      "valid": true,
+      "written": "2026-10-31T09:30:00+01:00[Europe/Amsterdam]",
+      "reason": "more than one elective tag"
+    },
+    {
+      "type": "zonedDateTime",
+      "text": "2026-10-31T09:30:00+01:00[Europe/Amsterdam][u-ca=ISO8601]",
+      "valid": false,
+      "reason": "the ISO calendar in upper case"
+    },
+    {
+      "type": "zonedDateTime",
+      "text": "2026-10-31T09:30:00+01:00[Europe/Amsterdam][u-ca=iso8601][u-ca=japanese]",
+      "valid": false,
+      "reason": "another calendar after the ISO calendar"
+    },
+    {
+      "type": "zonedDateTime",
+      "text": "2026-10-31T09:30:00+01:00[UTC+02:00]",
+      "valid": false,
+      "reason": "UTC followed by an offset other than the offset (K2.14)"
+    },
+    {
+      "type": "zonedDateTime",
+      "text": "2026-10-31T09:30:00+01:00[utc+01:00]",
+      "valid": false,
+      "reason": "UTC in lower case before an offset"
+    },
+    {
+      "type": "zonedDateTime",
+      "text": "2026-10-31T09:30:00+01:00[/Europe/Amsterdam]",
+      "valid": false,
+      "reason": "a zone name that starts with a slash"
+    },
+    {
+      "type": "zonedDateTime",
+      "text": "2026-10-31T09:30:00+01:00[Europe/Amsterdam/]",
+      "valid": false,
+      "reason": "a zone name that ends with a slash"
+    },
+    {
+      "type": "zonedDateTime",
+      "text": "2026-10-31T09:30:00+01:00[..]",
+      "valid": false,
+      "reason": "a part of a zone name that is two dots"
+    },
+    {
+      "type": "zonedDateTime",
+      "text": "2026-10-31T09:30:00+14:30[+14:30]",
+      "valid": false,
+      "reason": "an offset beyond ±14:00 (K2.14)"
+    },
+    {
+      "type": "zonedDateTime",
+      "text": "0001-01-01T00:30:00+01:00[Europe/Amsterdam]",
+      "valid": false,
+      "reason": "before the year 0001 in UTC (K2.14)"
     },
     {
       "type": "duration",
@@ -474,6 +970,148 @@
       "reason": "hours beyond the bound (K2.14)"
     },
     {
+      "type": "duration",
+      "text": "PT90M",
+      "valid": true,
+      "written": "PT1H30M",
+      "reason": "minutes beyond an hour"
+    },
+    {
+      "type": "duration",
+      "text": "PT59M60S",
+      "valid": true,
+      "written": "PT1H",
+      "reason": "seconds that add up to an hour"
+    },
+    {
+      "type": "duration",
+      "text": "PT0H30M",
+      "valid": true,
+      "written": "PT30M",
+      "reason": "a part that is zero"
+    },
+    {
+      "type": "duration",
+      "text": "P0D",
+      "valid": true,
+      "written": "PT0S",
+      "reason": "zero as days"
+    },
+    {
+      "type": "duration",
+      "text": "PT1.500S",
+      "valid": true,
+      "written": "PT1.5S",
+      "reason": "a fraction with trailing zeros"
+    },
+    {
+      "type": "duration",
+      "text": "PT0.5H",
+      "valid": false,
+      "reason": "a fraction of the hours"
+    },
+    {
+      "type": "duration",
+      "text": "PT1,5S",
+      "valid": false,
+      "reason": "a comma for the point"
+    },
+    {
+      "type": "duration",
+      "text": "+PT1S",
+      "valid": false,
+      "reason": "a plus sign"
+    },
+    {
+      "type": "duration",
+      "text": "pt1s",
+      "valid": false,
+      "reason": "designators in lower case"
+    },
+    {
+      "type": "duration",
+      "text": "P1D",
+      "valid": true,
+      "written": "P1D",
+      "reason": "days only"
+    },
+    {
+      "type": "duration",
+      "text": "PT0.000S",
+      "valid": true,
+      "written": "PT0S",
+      "reason": "a fraction of zero"
+    },
+    {
+      "type": "duration",
+      "text": "P-1DT-2H",
+      "valid": true,
+      "written": "-P1DT2H",
+      "reason": "a sign before each part, of the days and the time"
+    },
+    {
+      "type": "duration",
+      "text": "-PT0S",
+      "valid": true,
+      "written": "PT0S",
+      "reason": "a sign before zero is zero"
+    },
+    {
+      "type": "duration",
+      "text": "PT01H",
+      "valid": true,
+      "written": "PT1H",
+      "reason": "a leading zero"
+    },
+    {
+      "type": "duration",
+      "text": "P",
+      "valid": false,
+      "reason": "no parts"
+    },
+    {
+      "type": "duration",
+      "text": "PT",
+      "valid": false,
+      "reason": "no parts after the T"
+    },
+    {
+      "type": "duration",
+      "text": "P1DT",
+      "valid": false,
+      "reason": "a T without a part after it"
+    },
+    {
+      "type": "duration",
+      "text": "-PT-1S",
+      "valid": false,
+      "reason": "a sign in front of the whole and of a part"
+    },
+    {
+      "type": "duration",
+      "text": "PT0H-30M",
+      "valid": false,
+      "reason": "parts of two signs, a part that is zero too"
+    },
+    {
+      "type": "duration",
+      "text": "PT.5S",
+      "valid": false,
+      "reason": "a fraction without whole seconds"
+    },
+    {
+      "type": "duration",
+      "text": "PT1.S",
+      "valid": false,
+      "reason": "a point without digits"
+    },
+    {
+      "type": "duration",
+      "text": "P1Dt2H",
+      "valid": false,
+      "reason": "a lower-case T"
+    },
+    {
       "type": "period",
       "text": "P1Y2M10D",
       "valid": true,
@@ -539,6 +1177,109 @@
       "text": "P",
       "valid": false,
       "reason": "no parts"
+    },
+    {
+      "type": "period",
+      "text": "P1Y0M",
+      "valid": true,
+      "written": "P1Y",
+      "reason": "a part that is zero"
+    },
+    {
+      "type": "period",
+      "text": "P1.5Y",
+      "valid": false,
+      "reason": "a fraction"
+    },
+    {
+      "type": "period",
+      "text": "-P-1Y",
+      "valid": false,
+      "reason": "a sign in front of the whole and of a part"
+    },
+    {
+      "type": "period",
+      "text": "P0Y0M0D",
+      "valid": true,
+      "written": "P0D",
+      "reason": "all parts zero"
+    },
+    {
+      "type": "period",
+      "text": "P-1Y-2W-3D",
+      "valid": true,
+      "written": "-P1Y17D",
+      "reason": "a sign before each part, with weeks"
+    },
+    {
+      "type": "period",
+      "text": "-P0D",
+      "valid": true,
+      "written": "P0D",
+      "reason": "a sign before zero is zero"
+    },
+    {
+      "type": "period",
+      "text": "P01Y",
+      "valid": true,
+      "written": "P1Y",
+      "reason": "a leading zero"
+    },
+    {
+      "type": "period",
+      "text": "P2147483647D",
+      "valid": true,
+      "written": "P2147483647D",
+      "reason": "the most days (K2.14)"
+    },
+    {
+      "type": "period",
+      "text": "P306783378W",
+      "valid": true,
+      "written": "P2147483646D",
+      "reason": "the most whole weeks (K2.14)"
+    },
+    {
+      "type": "period",
+      "text": "P2147483648D",
+      "valid": false,
+      "reason": "days beyond 2^31 - 1 (K2.14)"
+    },
+    {
+      "type": "period",
+      "text": "P306783379W",
+      "valid": false,
+      "reason": "weeks beyond 2^31 - 1 days (K2.14)"
+    },
+    {
+      "type": "period",
+      "text": "P306783378W2D",
+      "valid": false,
+      "reason": "weeks and days together beyond 2^31 - 1 days (K2.14)"
+    },
+    {
+      "type": "period",
+      "text": "P0Y-1M",
+      "valid": false,
+      "reason": "parts of two signs, a part that is zero too"
+    },
+    {
+      "type": "period",
+      "text": "+P1Y",
+      "valid": false,
+      "reason": "a plus sign"
+    },
+    {
+      "type": "period",
+      "text": "P1D2Y",
+      "valid": false,
+      "reason": "parts out of order"
+    },
+    {
+      "type": "period",
+      "text": "P1Y2Y",
+      "valid": false,
+      "reason": "a part twice"
     }
   ]
 }

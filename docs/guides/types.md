@@ -20,7 +20,7 @@ The types of the contract format give every value one JSON representation, with 
 - **Exact values.** An `int64` or a `decimal` never passes through binary floating point (K2.1). A `decimal(p,s)` value
   that does not fit is rejected, not rounded (K2.2).
 - **No implicit conversions.** An `instant`, an `offsetDateTime` and a `zonedDateTime` are different types, and the
-  local types `date`, `time` and `localDateTime` are not points in time (K2.3, K2.4).
+  local types `date`, `localTime` and `localDateTime` are not points in time (K2.3, K2.4).
 - **Alternatives that can be decoded.** An enum is closed or extensible (K2.7); a union names its variant in a
   discriminator (K2.8).
 
@@ -37,7 +37,7 @@ The types of the contract format give every value one JSON representation, with 
 | `string` | Unicode text | string |
 | `uuid` | UUID (RFC 9562) | string, lowercase on output |
 | `date` | calendar date | `2026-10-31` |
-| `time` | local time of day, to the nanosecond | `09:30:00` |
+| `localTime` | local time of day, to the nanosecond | `09:30:00` |
 | `localDateTime` | date and time without offset or zone, to the nanosecond | `2026-10-31T09:30:00` |
 | `instant` | point in time, to the nanosecond | RFC 3339 `date-time`, written in UTC with `Z` |
 | `offsetDateTime` | point in time with its UTC offset | `2026-10-31T09:30:00+01:00` |
@@ -67,6 +67,8 @@ K2.13). It never accepts a value that is not valid (K2.14).
 | `…+01:00[+01:00]` (a `zonedDateTime`) | `…+01:00`, `…+01:00[UTC+01:00]` |
 | `…+01:00[Europe/Amsterdam]` | `…+01:00[!Europe/Amsterdam]`, `…+01:00[Europe/Amsterdam][u-ca=iso8601]` |
 | `-PT1M30S` | `PT-1M-30S` |
+| `P1DT2H` | `PT26H`, `P1DT2H0M` |
+| `PT0S` | `P0D`, `PT0.000S` |
 | `P14D` | `P2W` |
 
 Two equal values are always written as the same text. The vectors in
@@ -142,10 +144,10 @@ full list is in [Types](../../spec/contract.md#types).
 | An amount of money | `decimal(p,s)` | a number or string, as OpenAPI says; never through binary floating point (K2.1) |
 | An identifier that needs 64 bits | `int64` | a number, or a string where OpenAPI says so (K2.1) |
 | A number with IEEE 754 semantics | `float64` | a number; never NaN or infinite (K2.9) |
-| A point in time | `instant` | `date-time` in UTC with `Z` (K2.3) |
-| A point in time with its UTC offset | `offsetDateTime` | `2026-10-31T09:30:00+01:00`, offset kept (K2.3) |
-| A point in time in a named time zone | `zonedDateTime` | `2026-10-31T09:30:00+01:00[Europe/Amsterdam]`, zone kept (K2.3) |
-| A calendar date, a local time of day | `date`, `time` | `2026-10-31`, `09:30:00` |
+| The moment something happened, such as a payment | `instant` | `date-time` in UTC with `Z` (K2.3) |
+| A moment as the clock of the sender showed it | `offsetDateTime` | `2026-10-31T09:30:00+01:00`, offset kept (K2.3) |
+| An appointment in a place, which follows the rules of its time zone | `zonedDateTime` | `2026-10-31T09:30:00+01:00[Europe/Amsterdam]`, zone kept (K2.3) |
+| A calendar date, a local time of day | `date`, `localTime` | `2026-10-31`, `09:30:00` |
 | A date and time without offset or zone | `localDateTime` | `2026-10-31T09:30:00` |
 | An exact amount of time | `duration` | `P1DT2H30M` |
 | A calendar amount | `period` | `P1Y2M10D` |
@@ -191,7 +193,15 @@ full list is in [Types](../../spec/contract.md#types).
 | A `duration` with years or months, a `period` with hours | Rejected (K2.5). |
 | A time without seconds, such as `09:30` | Read as `09:30:00`, and written so (K2.13). |
 | A `zonedDateTime` without a zone, such as `2026-10-31T09:30:00+01:00` | Read with the offset as its zone, and written as `…+01:00[+01:00]` (K2.13). |
-| A year beyond 9999, a second 60, a fraction of more than nine digits, an offset beyond ±18:00 | Rejected, never rounded (K2.14). |
+| A year outside 0001..9999, also in UTC, a second 60, a fraction of more than nine digits, an offset beyond ±14:00 | Rejected, never rounded (K2.14). `0001-01-01T00:30:00+01:00` is rejected: in UTC it is in the year 0000. |
+| A part of a `period` beyond 2^31 − 1, such as `P2147483648D` or `P306783379W` | Rejected: weeks count as days (K2.14). |
+| An offset with seconds, such as `1930-05-01T12:00:00+00:19:32`, also for an `instant` | Rejected: an offset is a whole number of minutes (K2.14). Send such a moment as an `instant` in UTC. |
+| A `zonedDateTime` whose zone is another fixed offset, such as `…+01:00[+02:00]` | Rejected (K2.14). |
+| Suffix tags without a zone, such as `…+01:00[u-ca=iso8601]` | Rejected: tags are read only after a zone (K2.13). `…+01:00[+01:00][u-ca=iso8601]` is read. |
+| A zone name in another case, such as `[europe/amsterdam]` | Kept as written, another value than `[Europe/Amsterdam]`; the side that holds the time zone database checks the name (K2.15). |
+| A zone name the time zone database does not know, or an offset that does not fit the zone, such as `…+02:00[Europe/Amsterdam]` in winter | Rejected by code that holds the database, never corrected (K2.15). Code without it reads the zone as written. |
+| A `-` before one part of a `duration` only, also when another part is zero, such as `PT0H-30M` | Rejected: the parts have a `-` all or none (K2.13). |
+| `+00:00` or `-00:00` in an `offsetDateTime` | Read as UTC, and written as `Z` (K2.13). |
 | A `period` with parts of two signs, such as `P1Y-2M` | Rejected: not every platform can hold it (K2.14). |
 | A `duration` beyond ±9 223 372 036.854775807 s (2^63 − 1 ns, some 292 years), such as `P106752D` | Rejected: not every platform can hold it (K2.14). |
 | A value finer than the date and time type of a platform keeps | Kept to the nanosecond, with a representation of its own (K2.14). |
@@ -222,9 +232,21 @@ From the [rationale](../../spec/contract.md#rationale) of the specification:
   together.
 - **Values that every platform holds (K2.14).** A value one platform cannot hold fails there, far from where it was
   made. Rejecting it where it is written puts the error at its source.
+- **Offsets in whole minutes (K2.14).** RFC 3339 and RFC 9557 write an offset in hours and minutes only, and common
+  libraries read no other. An offset with seconds occurs only in local mean time, before standard time was adopted.
+- **Years 0001..9999 and offsets within ±14:00 (K2.14).** Several common date and time types and databases have no
+  year 0000 and no offset beyond ±14:00, and no zone has such an offset today.
+- **No silent correction of a zone (K2.15).** Moving an offset that does not fit its zone changes the clock that was
+  sent, and the receiver cannot tell.
 - **Instant, offset, zone and local time are different types (K2.3, K2.4).** "09:00 in Amsterdam", "09:00+01:00" and
   "08:00Z" are different facts once daylight saving time or a meeting place changes. Converting implicitly loses the
-  difference.
+  difference. A contract therefore names the type, not a general date-time.
+- **`localTime`, and no type for a time with an offset (K2.3).** The name says what `localDateTime` says: no offset.
+  It also keeps the type apart from `format: time` of JSON Schema, RFC 3339 `full-time`, which always has an offset.
+  In OpenAPI a `localTime` is a `string` with `format: time-local`, and a `localDateTime` one with
+  `format: date-time-local` (M3.13). A time with an offset and without a date names no point in time, because
+  daylight saving time changes the offset of a zone: "09:00 in Amsterdam" is `+01:00` in winter and `+02:00` in
+  summer. Few platforms have a type for it, and such a value is a `string`.
 - **Extensible enums (K2.7).** A client released before a new member was added must keep working. Preserving the
   unknown value is what makes adding members a compatible change.
 - **Unions with a discriminator (K2.8).** It is how OpenAPI (`oneOf` with `discriminator`) and most languages (sealed
@@ -252,6 +274,7 @@ From the [rationale](../../spec/contract.md#rationale) of the specification:
 | [K2.11](../../spec/contract.md#k2-types) | A `binary` has `maxSize`, is not in a collection, map value or query field, and is not carried as JSON |
 | [K2.13](../../spec/contract.md#k2-types) | A date or time is written in one form, and read in each form that standard libraries write for it |
 | [K2.14](../../spec/contract.md#k2-types) | Only values that every platform holds, to the nanosecond, a `duration` within 2^63 − 1 ns; another is rejected, never rounded |
+| [K2.15](../../spec/contract.md#k2-types) | Code with a time zone database rejects an unknown zone or an offset that does not fit it, and never corrects it |
 
 | Code | Meaning |
 |---|---|

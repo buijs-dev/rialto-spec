@@ -32,13 +32,17 @@ comes with the profile of its slice: slice 1 brings domain and mapping.
   at `https://rialto.buijs.dev/spec/contract-1.0.0.schema.json`. Point your editor at it for completion and checks
   while you write a contract.
 - Types (K2): every type has exactly one JSON form on the wire. Decimals, date-times, durations, map keys, extensible
-  enums, discriminated unions, and `json` and `binary` for free-form and binary data.
+  enums, discriminated unions, and `json` and `binary` for free-form and binary data. A time of day is a
+  `localTime`, named like `localDateTime`, as it has no offset; the format has no type for a time with one.
 - Dates and times are written strictly and read leniently (K2.13): a generator writes one form, and reads each form
   that the standard date and time libraries of common platforms write for a valid value, such as a time without
   seconds that are zero, a zone left out when it is a fixed offset, or a sign before each part of a duration. Only
-  values that every platform holds are valid, to the nanosecond, a `duration` within ±(2^63 − 1) nanoseconds, and
-  another is rejected, never rounded (K2.14).
-  [`examples/types/date-time-values.json`](examples/types/date-time-values.json) has the vectors to test against.
+  values that every platform holds are valid, to the nanosecond: the years 0001..9999, also in UTC, an offset in
+  whole minutes within ±14:00, each part of a `period` within ±(2^31 − 1), and a `duration` within ±(2^63 − 1)
+  nanoseconds. Another is rejected, never rounded (K2.14). A grammar gives exactly the texts that are read. Code that
+  holds a time zone database rejects a zone it does not know, or an offset that does not fit the zone, and never
+  corrects it (K2.15). A default of a date or time type in a contract is any text that generated code reads (D3.1). [`examples/types/date-time-values.json`](examples/types/date-time-values.json) has the vectors
+  to test against; where a vector differs from the rules, the rules apply.
 - Every number in a contract (`maxLength`, `maxItems`, `maxSize`, …) is a 32-bit signed integer, at most 2147483647,
   so every language can hold it.
 - Type expressions follow a grammar in the contract format (K2.12), checked by the tool, not by the JSON Schema: an
@@ -82,7 +86,9 @@ comes with the profile of its slice: slice 1 brings domain and mapping.
   that sends null would fail. A converter with `nulls: pass`, or `custom: true`, decides what null becomes instead.
 - One table of conversions for every generator (M3.13): values correspond by their JSON form, and a tool rejects a
   pair that does not (`RIALTO-P052`), such as a `decimal` and a `number` with `format: double`, a `date` and a
-  `date-time`, or a list and a string. A generator supports each pair of the table without a converter, also when it
+  `date-time`, or a list and a string. A `localTime` and a `localDateTime` correspond to `format: time-local` and
+  `format: date-time-local` of the format registry of OpenAPI, never to `format: time`, which has an offset.
+  A generator supports each pair of the table without a converter, also when it
   gives a form a richer class, such as a URI for a `string` with `format: uri` (M3.1); it makes no other pair work
   without one. A contract that is valid is so for every generator.
 - A nested value and each pair of union variants need a mapping of their own, in each direction the entry declares

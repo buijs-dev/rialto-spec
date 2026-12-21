@@ -175,9 +175,10 @@ Examples: scenarios S02, S03, S11, S13, S27, S28, S34, S39 of the [Shipment exam
     | `string` | `string`, with any `format`, also one the table does not name, such as `uri` or `email` |
     | `uuid` | `string` with `format: uuid` or without a format |
     | `date` | `string` with `format: date` or without a format |
-    | `time` | `string` with `format: time` or without a format |
+    | `localTime` | `string` with `format: time-local` or without a format |
+    | `localDateTime` | `string` with `format: date-time-local` or without a format |
     | `instant`, `offsetDateTime` | `string` with `format: date-time` or without a format |
-    | `localDateTime`, `zonedDateTime` | `string` without a format |
+    | `zonedDateTime` | `string` without a format |
     | `duration`, `period` | `string` with `format: duration` or without a format |
     | `bytes` | `string` with `format: byte` or without a format |
     | `binary` | `string` with `format: binary` or without a format |
@@ -215,5 +216,6 @@ Examples: scenarios S62 of the [Shipment example](../../examples/shipment/README
 - **Paths into a child (M2.10).** A flat wire object that becomes a nested child is a structural change. A converter for it hides the mapping from coverage and from the reverse direction.
 - **Converters are referenced by name (M3.7).** The contract stays language-neutral. Each generator resolves the name to a function.
 - **Fail rather than truncate (M3.4).** A silently wrapped integer is a data corruption bug that surfaces far from its cause.
+- **`format: time-local` for a `localTime`, never `format: time` (M3.13).** JSON Schema has no format for a time or a date and time without an offset. The [format registry of OpenAPI](https://spec.openapis.org/registry/format) has them as `time-local` and `date-time-local`: RFC 3339 without the offset, the values of a `localTime` and a `localDateTime`. A client that reads only the OpenAPI document then knows the form too. `format: time` is RFC 3339 `full-time`, which always has an offset, so no text is both a `localTime` and a `format: time`. A time with an offset and without a date names no point in time, because daylight saving time changes the offset of a zone. The contract format has no type for it: such a value is a `string`. A `duration` and a `period` do correspond to `format: duration`, the duration of RFC 3339 Appendix A: most values are both. That grammar has no sign, no fraction of a second and no weeks next to other parts, so a negative value, and a `duration` with a fraction of a second, fail at execution toward it (M3.4).
 - **One table of conversions (M3.1, M3.13).** Whether two values correspond is a property of the contract, not of the generator. Otherwise a contract is valid for one generator and fails in another, and the same pair converts in one language and not in the other. The table is written in JSON forms, so a generator that gives a form a richer class, such as a URI for a `string` with `format: uri`, converts it itself. What loses information, such as a `decimal` through binary floating point (K2.1), is not in the table and needs a converter.
 - **Null is a matter of the contract (M3.12).** When a schema admits null where the other side has no room for it, every call that sends null fails. That is a mistake in the contract, so a tool finds it before anything runs, and the guard at execution (M3.4) stays for what no schema describes.
