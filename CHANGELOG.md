@@ -57,7 +57,8 @@ comes with the profile of its slice: slice 1 brings domain and mapping.
 - A reference to a source the contract does not declare is `RIALTO-K004`, like any other unresolved name.
 - `description` in CommonMark on types, properties, shapes, operations, events and error codes (K3).
 - Sources (K4): a contract points into OpenAPI, AsyncAPI and SQL documents instead of repeating them. A SQL source can
-  be the migrations of a service, applied in version order (K1.9). Remote sources are pinned by hash in the lock of the
+  be the migrations of a service, applied in version order, and files without a version after them in an
+  order that does not depend on where the contract is (K1.9). Remote sources are pinned by hash in the lock of the
   contract, `shipment.rialto.lock` next to `shipment.rialto.yaml`, which names the contract it belongs to, so contracts
   in one directory never share a lock (K4.6, K4.7); a lock that cannot be read or written, or belongs to another
   contract, is an error (`RIALTO-K010`), never an empty lock. A lock with keys of a newer version is read, never written

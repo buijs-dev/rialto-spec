@@ -145,7 +145,8 @@ ALTER TABLE shipment ADD COLUMN version BIGINT NOT NULL DEFAULT 0;
 
 The schema is the result of applying the matched files in version order (K1.9). The version is the number after a
 leading `V` up to `__`, compared part by part, so `V1.10__` comes after `V1.9__`. Files without a version come after
-the versioned ones, in code point order of their path. After the two files above, `db#shipment.version` resolves.
+the versioned ones, in code point order of their path from the directory before the first `*`, so moving or bundling the
+contract does not change the order. After the two files above, `db#shipment.version` resolves.
 
 ## Scenarios
 
@@ -189,7 +190,7 @@ the versioned ones, in code point order of their path. After the two files above
 | `V1.10__` and `V1.9__` | Compared part by part as numbers: `V1.9__` first. |
 | A timestamp as version, such as `V20261120120000__` | A number like any other; it comes after `V10__`. |
 | Migrations in subdirectories, with `db/**/*.sql` | Ordered by version over all directories, not per directory. |
-| A file without a version, such as `a_repeatable.sql` | After every versioned file, in code point order of the path. |
+| A file without a version, such as `a_repeatable.sql` | After every versioned file, in code point order of the path from the directory before the first `*`. |
 | `db/**` | Matches every file below `db`, also one that is not SQL. |
 | A `successor` that is not a source of the contract | `RIALTO-K004`. |
 | Two versions of one API | Two sources, each with its own name, `version` and `status`, such as `apiV1` and `apiV2`. |
