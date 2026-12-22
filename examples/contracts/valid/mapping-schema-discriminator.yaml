@@ -1,0 +1,18 @@
+# capabilities: domain.union, domain.value-object, mapping.direction.reverse, mapping.union
+# A union whose discriminator has another name in the API: `kind` in the contract, `petType` in the schemas. The
+# constant of each variant covers it on its own side, so no entry relates the two (M2.8, M3.10).
+rialto: "1.0.0"
+info: {name: mapping-schema-discriminator, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/pets.json, version: 1.0.0, status: current}
+types:
+  Cat: {kind: value, properties: {name: {type: string}}}
+  Dog: {kind: value, properties: {name: {type: string}}}
+  Pet: {kind: union, discriminator: kind, variants: {cat: Cat, dog: Dog}}
+mappings:
+  - source: Pet
+    target: api#/components/schemas/PetDto
+    direction: both
+    variants: {cat: CAT, dog: DOG}
+  - {source: Cat, target: api#/components/schemas/CatDto, direction: both}
+  - {source: Dog, target: api#/components/schemas/DogDto, direction: both}

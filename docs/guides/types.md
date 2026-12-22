@@ -187,7 +187,7 @@ full list is in [Types](../../spec/contract.md#types).
 
 | Situation | What happens |
 |---|---|
-| A `decimal(p,s)` value with too many digits | Rejected with code `precision`; never rounded (K2.2). |
+| A `decimal(p,s)` value with too many digits | Rejected with code `precision`; never rounded (K2.2). It is judged as written with exactly `s` fraction digits, so `1.50` is a `decimal(2,1)` and `12` is not. |
 | An `int64` or `decimal` value that is a JSON number | Represented exactly, not through binary floating point (K2.1). |
 | A `float64` that is NaN or infinite | Never produced; encoding one fails (K2.9). |
 | A `duration` with years or months, a `period` with hours | Rejected (K2.5). |

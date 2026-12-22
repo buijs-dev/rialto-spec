@@ -49,6 +49,8 @@ comes with the profile of its slice: slice 1 brings domain and mapping.
   invalid one, such as `list<list<int32>>`, `map<boolean, string>`, `decimal(2,3)`, `decimal(39,2)` or `list< string >`,
   is `RIALTO-K006`, and a `binary` in a collection or without `maxSize` `RIALTO-P021`. The only space allowed is the
   optional one after the comma of a map, and a `decimal(p,s)` has at most 38 digits.
+- A value fits a `decimal(p,s)` when it can be written with exactly `s` fraction digits, in at most `p` digits, without
+  losing one; zeros at the end of the fraction do not count (K2.2).
 - A `pattern` is an ECMA-262 regular expression, which the JSON Schema checks (`format: regex`, `RIALTO-K002`).
 - A YAML contract uses only what JSON can express (K1.11): keys are strings, no anchors or aliases, and no tags
   beyond the YAML 1.2 core schema; anything else is `RIALTO-K001`.
@@ -58,7 +60,8 @@ comes with the profile of its slice: slice 1 brings domain and mapping.
   be the migrations of a service, applied in version order (K1.9). Remote sources are pinned by hash in the lock of the
   contract, `shipment.rialto.lock` next to `shipment.rialto.yaml`, which names the contract it belongs to, so contracts
   in one directory never share a lock (K4.6, K4.7); a lock that cannot be read or written, or belongs to another
-  contract, is an error (`RIALTO-K010`), never an empty lock.
+  contract, is an error (`RIALTO-K010`), never an empty lock. A lock with keys of a newer version is read, never written
+  (K4.5).
 - Contracts over several files (K5): a root lists its fragments under `include`, and they merge by name into one
   bundled document.
 - Extension keys `x-<generator>-<name>` for the settings of one generator (K1.8).
@@ -91,6 +94,13 @@ comes with the profile of its slice: slice 1 brings domain and mapping.
   A generator supports each pair of the table without a converter, also when it
   gives a form a richer class, such as a URI for a `string` with `format: uri` (M3.1); it makes no other pair work
   without one. A contract that is valid is so for every generator.
+- An enum corresponds to an enum, a string form or `json` only (M3.13, `RIALTO-P052`), and a schema with `enum` and a
+  type other than `string` has the form of that type. Before, an enum corresponded to anything.
+- The discriminator of a schema that is a variant of a union schema is a constant, as that of a contract variant is
+  (M2.8, M3.10): it needs no entry, also when the contract names its discriminator differently. The document says what is
+  a variant (`discriminator.mapping`, `oneOf`, `anyOf` or `allOf`), never an equal name.
+- On a side of the contract, a `source` or `ignore` path names a property at each step (M2.8, `RIALTO-P025`). Before,
+  only its first name was checked.
 - A nested value and each pair of union variants need a mapping of their own, in each direction the entry declares
   (M4.1): a tool rejects a value object, entity, projection or union whose schema is inline or a `$ref` to a schema
   that no entry maps with it (`RIALTO-P052`, M3.13), and a pair of variants without a mapping of its own
@@ -127,8 +137,9 @@ comes with the profile of its slice: slice 1 brings domain and mapping.
 
 - Test contracts in [`examples/contracts`](examples/contracts/README.md): valid contracts that must pass, and invalid
   ones that each name the codes they must produce. They cover documents that are not a mapping, a key that is used
-  twice, a file with two documents, schema violations, unsupported versions, unresolved references, duplicate names,
-  invalid map keys, missing sources, an unusable lock, a lock of another contract and contracts over several files.
+  twice, a file with two documents, schema violations, also in types of different kinds, unsupported versions,
+  unresolved references, duplicate names, invalid map keys, missing sources, an unusable lock, a lock of another
+  contract and contracts over several files.
 - `rialto conformance`, of [rialto-jvm](https://github.com/buijs-dev/rialto-jvm), runs any tool over the test
   contracts and reports per contract whether it passed, so anyone can repeat a claim of conformance.
 - The test contracts, the JSON Schema and the Markdown of the specification are published together as

@@ -1,0 +1,29 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "pets", "version": "1.0.0"},
+  "paths": {},
+  "components": {
+    "schemas": {
+      "PetDto": {
+        "type": "object",
+        "required": ["petType"],
+        "properties": {"petType": {"type": "string"}},
+        "oneOf": [{"$ref": "#/components/schemas/CatDto"}, {"$ref": "#/components/schemas/DogDto"}],
+        "discriminator": {
+          "propertyName": "petType",
+          "mapping": {"CAT": "#/components/schemas/CatDto", "DOG": "#/components/schemas/DogDto"}
+        }
+      },
+      "CatDto": {
+        "type": "object",
+        "required": ["petType", "name"],
+        "properties": {"petType": {"type": "string", "enum": ["CAT"]}, "name": {"type": "string"}}
+      },
+      "DogDto": {
+        "type": "object",
+        "required": ["petType", "name"],
+        "properties": {"petType": {"type": "string", "enum": ["DOG"]}, "name": {"type": "string"}}
+      }
+    }
+  }
+}

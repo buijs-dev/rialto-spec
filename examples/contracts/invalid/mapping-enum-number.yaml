@@ -1,0 +1,13 @@
+# expect: RIALTO-P052
+# capabilities: domain.value-object, mapping.enum
+# An enum corresponds to an enum, a string or json only, so not to a number or a boolean (M3.13).
+rialto: "1.0.0"
+info: {name: mapping-enum-number, version: 1.0.0}
+types:
+  State: {kind: enum, members: [draft, done]}
+  Named: {kind: value, properties: {state: {type: State}}}
+  Numbered: {kind: value, properties: {state: {type: int32}}}
+  Flagged: {kind: value, properties: {state: {type: boolean}}}
+mappings:
+  - {source: Named, target: Numbered, direction: toTarget}
+  - {source: Named, target: Flagged, direction: toTarget}

@@ -1,0 +1,15 @@
+# expect: RIALTO-P025
+# capabilities: domain.value-object, mapping.nested
+# A `source` path into a value object that has no such property (M2.8).
+rialto: "1.0.0"
+info: {name: mapping-source-path, version: 1.0.0}
+types:
+  Address: {kind: value, properties: {city: {type: string}}}
+  Customer: {kind: value, properties: {address: {type: Address}}}
+  Label: {kind: value, properties: {place: {type: string}}}
+mappings:
+  - source: Customer
+    target: Label
+    direction: toTarget
+    properties:
+      place: {source: address.town}

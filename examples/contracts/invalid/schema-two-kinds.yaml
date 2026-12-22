@@ -1,0 +1,8 @@
+# expect: RIALTO-K002
+# An unknown key in two types of different kinds: each type is judged by its own kind, and neither hides the finding of
+# the other.
+rialto: "1.0.0"
+info: {name: schema-two-kinds, version: 1.0.0}
+types:
+  Thing: {kind: entity, identity: [id], properties: {id: {type: uuid}}, bogus: 1}
+  State: {kind: enum, members: [draft, done], bogus: 2}

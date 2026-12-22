@@ -1,0 +1,22 @@
+# expect: RIALTO-P001
+# capabilities: domain.entity, domain.relationship, mapping.nested
+# A mapping over a reference to an entity whose identity is not one of its properties: the identity is reported, and the
+# form of the reference, which follows from it, is not judged.
+rialto: "1.0.0"
+info: {name: mapping-unresolved-identity, version: 1.0.0}
+types:
+  Warehouse: {kind: entity, identity: [code], properties: {name: {type: string}}}
+  Shipment:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      warehouse: {type: Warehouse, relation: reference}
+  ShipmentCopy:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      warehouse: {type: Warehouse, relation: reference}
+mappings:
+  - {source: ShipmentCopy, target: Shipment, direction: toTarget}
