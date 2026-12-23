@@ -78,6 +78,16 @@
           "depot": {"type": "object", "required": ["id"], "properties": {"id": {"type": "string", "format": "uuid"}}}
         }
       },
+      "Visit": {
+        "type": "object",
+        "required": ["depot"],
+        "properties": {"depot": {"$ref": "#/components/schemas/Depot"}}
+      },
+      "Dispatch": {
+        "type": "object",
+        "required": ["delivery"],
+        "properties": {"delivery": {"$ref": "#/components/schemas/Delivery"}}
+      },
       "Express": {
         "type": "object",
         "required": ["method"],

@@ -1,0 +1,35 @@
+{
+  "openapi": "3.0.3",
+  "info": {"title": "nullable-union", "version": "1.0.0"},
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Payment": {
+        "type": "object",
+        "required": ["method"],
+        "properties": {"method": {"type": "string"}},
+        "discriminator": {
+          "propertyName": "method",
+          "mapping": {"card": "#/components/schemas/Card", "invoice": "#/components/schemas/Invoice"}
+        }
+      },
+      "MaybePayment": {
+        "type": "object",
+        "nullable": true,
+        "description": "The payment, or null when nothing is paid yet",
+        "allOf": [{"$ref": "#/components/schemas/Payment"}]
+      },
+      "Card": {
+        "nullable": true,
+        "allOf": [{"$ref": "#/components/schemas/Payment"}],
+        "required": ["number"],
+        "properties": {"number": {"type": "string"}}
+      },
+      "Invoice": {
+        "allOf": [{"$ref": "#/components/schemas/Payment"}],
+        "required": ["reference"],
+        "properties": {"reference": {"type": "string"}}
+      }
+    }
+  }
+}

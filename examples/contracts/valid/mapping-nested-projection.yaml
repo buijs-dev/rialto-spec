@@ -1,0 +1,13 @@
+# capabilities: domain.entity, domain.projection, domain.value-object, mapping.nested
+# A property with a projection as its type is a nested value: it maps through a mapping of its own (M3.13, M4.1).
+rialto: "1.0.0"
+info: {name: mapping-nested-projection, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/nested.json, version: 1.0.0, status: current}
+types:
+  Warehouse: {kind: entity, identity: [id], properties: {id: {type: uuid}, name: {type: string}, city: {type: string}}}
+  Depot: {kind: projection, source: Warehouse, properties: [id, name]}
+  Visit: {kind: value, properties: {depot: {type: Depot}}}
+mappings:
+  - {source: Depot, target: api#/components/schemas/Depot, direction: toTarget}
+  - {source: Visit, target: api#/components/schemas/Visit, direction: toTarget}

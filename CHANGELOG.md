@@ -83,7 +83,11 @@ comes with the profile of its slice: slice 1 brings domain and mapping.
   of each mapping (`RIALTO-P025`), its presence flags (`RIALTO-P039`) and its enum members and union variants
   (`RIALTO-P050`): in each direction the entry declares, and between two schemas too.
 - An external schema with `nullable: true` and an `allOf` of exactly one schema, the way OpenAPI 3.0 writes a
-  reference that admits null, is the form of a nullable reference (M2.8): the whole admits null.
+  reference that admits null, is the form of a nullable reference (M2.8): the whole admits null. It holds nothing else
+  but a `type` and annotations. Such a reference to a union is that union, so its mapping declares `variants`
+  (`RIALTO-P050`). A schema with more next to the `allOf`, such as `properties`, is one of its own, such as a variant.
+- A property with a projection or a union as its type needs `mapping.nested`, as it maps through a mapping of its own
+  (M4.1). A union needs `mapping.union` as well.
 - A mapping never turns null into an empty collection or a default (M3.2, M3.4): null toward a non-nullable property
   fails as `validation`, in partial mappings too. If null means something else, a converter says what.
 - A tool rejects a mapping from a nullable property to a non-nullable one (M3.12, `RIALTO-P051`), since every call

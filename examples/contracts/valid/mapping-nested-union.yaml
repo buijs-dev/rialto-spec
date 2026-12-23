@@ -1,0 +1,19 @@
+# capabilities: domain.union, domain.value-object, mapping.nested, mapping.union
+# A property with a union as its type is a nested value too: it maps through the mapping of that union (M3.10, M4.1).
+rialto: "1.0.0"
+info: {name: mapping-nested-union, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/nested.json, version: 1.0.0, status: current}
+types:
+  Express: {kind: value}
+  Standard: {kind: value, properties: {days: {type: int32}}}
+  Delivery: {kind: union, discriminator: method, variants: {express: Express, standard: Standard}}
+  Dispatch: {kind: value, properties: {delivery: {type: Delivery}}}
+mappings:
+  - {source: Express, target: api#/components/schemas/Express, direction: toTarget}
+  - {source: Standard, target: api#/components/schemas/Standard, direction: toTarget}
+  - source: Delivery
+    target: api#/components/schemas/Delivery
+    direction: toTarget
+    variants: {express: express, standard: standard}
+  - {source: Dispatch, target: api#/components/schemas/Dispatch, direction: toTarget}

@@ -1,0 +1,18 @@
+# capabilities: domain.union, domain.value-object, mapping.union
+# In OpenAPI 3.0, MaybePayment is a reference to the union Payment that admits null, so it is that union. Card has
+# properties of its own next to its allOf, so it is a variant that inherits from Payment, also with nullable (M2.8).
+rialto: "1.0.0"
+info: {name: mapping-nullable-union, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/nullable-union.json, version: 1.0.0, status: current}
+types:
+  Card: {kind: value, properties: {number: {type: string}}}
+  Invoice: {kind: value, properties: {reference: {type: string}}}
+  Payment: {kind: union, discriminator: method, variants: {card: Card, invoice: Invoice}}
+mappings:
+  - {source: Card, target: api#/components/schemas/Card, direction: toTarget}
+  - {source: Invoice, target: api#/components/schemas/Invoice, direction: toTarget}
+  - source: Payment
+    target: api#/components/schemas/MaybePayment
+    direction: toTarget
+    variants: {card: card, invoice: invoice}
