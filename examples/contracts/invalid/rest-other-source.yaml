@@ -1,0 +1,17 @@
+# expect: RIALTO-K004
+# capabilities: domain.entity, rest.client [client], rest.model, rest.server [server], versioning.deprecation, versioning.multi-source
+# Each key of a `rest` per source names the source of its reference (K1.2). The operation of the old version points into
+# the document of the new one, so a generator would build the old client from the wrong document.
+rialto: "1.0.0"
+info: {name: rest-other-source, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/api.json, version: 2.0.0, status: current}
+  apiV1: {kind: openapi, path: ../support/api.json, version: 1.0.0, status: deprecated, deprecated: "2026-12-01", successor: api}
+types:
+  Thing: {kind: entity, identity: [id], properties: {id: {type: uuid}}}
+operations:
+  getThing:
+    rest:
+      api: api#/paths/~1things~1{thingId}/get
+      apiV1: api#/paths/~1things~1{thingId}/get
+    output: Thing

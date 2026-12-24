@@ -1,0 +1,27 @@
+# capabilities: domain.entity, mapping.direction.reverse, mapping.enum, persistence.optimistic-concurrency, persistence.read
+# The version of the schema is the stored one (M2.9), and the enum of the same name is a property of the product itself.
+# The entry is no enum mapping, so it needs no members (M3.5, M3.12).
+rialto: "1.0.0"
+info: {name: mapping-version-name, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/correspondence.json, version: 1.0.0, status: current}
+  db: {kind: sql, path: ../support/product.sql, dialect: postgresql}
+types:
+  Edition: {kind: enum, members: [first, second]}
+  Product:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      version: {type: Edition, nullable: true}
+storage:
+  Product:
+    table: db#product
+    columns: {id: id, version: edition}
+    version: version
+mappings:
+  - source: api#/components/schemas/Product
+    target: Product
+    direction: both
+    properties:
+      version: {version: stored}

@@ -1,0 +1,17 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$defs:
+  Code: {type: string}
+  Label:
+    type: object
+    required: [text]
+    properties:
+      text: {type: string}
+      code:
+        oneOf:
+          - {$ref: "#/$defs/Code"}
+          - {type: null}
+      note: {type: [string, null]}
+  MaybeLabel:
+    oneOf:
+      - {$ref: "#/$defs/Label"}
+      - {type: null}

@@ -1,0 +1,61 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "correspondence", "version": "1.0.0"},
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Reading": {
+        "type": "object",
+        "required": ["count"],
+        "properties": {
+          "count": {"allOf": [{"type": "integer"}, {"type": "number"}]},
+          "place": {"type": "null"},
+          "places": {"type": "null"}
+        }
+      },
+      "Impossible": {
+        "type": "object",
+        "properties": {
+          "value": {"allOf": [{"type": "string"}, {"type": "integer"}]}
+        }
+      },
+      "SeatKey": {
+        "type": "object",
+        "required": ["row", "number"],
+        "properties": {
+          "row": {"type": "string"},
+          "number": {"type": "integer", "format": "int32"}
+        }
+      },
+      "Ticket": {
+        "type": "object",
+        "required": ["seat"],
+        "properties": {"seat": {"$ref": "#/components/schemas/SeatKey"}}
+      },
+      "InlineTicket": {
+        "type": "object",
+        "required": ["seat"],
+        "properties": {
+          "seat": {
+            "type": "object",
+            "properties": {"row": {"type": "string"}, "number": {"type": "integer", "format": "int32"}}
+          }
+        }
+      },
+      "Parcel": {
+        "type": "object",
+        "properties": {"note": {"type": "string"}, "code": {"type": "string"}}
+      },
+      "Trip": {
+        "type": "object",
+        "required": ["city"],
+        "properties": {"city": {"type": "string"}}
+      },
+      "Product": {
+        "type": "object",
+        "required": ["id", "version"],
+        "properties": {"id": {"type": "string", "format": "uuid"}, "version": {"type": "string"}}
+      }
+    }
+  }
+}

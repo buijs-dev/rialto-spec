@@ -1,0 +1,13 @@
+# capabilities: domain.entity, domain.relationship, domain.value-object, mapping.nested
+# A reference to an entity whose identity is a value object maps through the mapping of that value object (M3.13, M4.1).
+rialto: "1.0.0"
+info: {name: mapping-identity-value, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/correspondence.json, version: 1.0.0, status: current}
+types:
+  SeatKey: {kind: value, properties: {row: {type: string}, number: {type: int32}}}
+  Seat: {kind: entity, identity: [key], properties: {key: {type: SeatKey}}}
+  Ticket: {kind: value, properties: {seat: {type: Seat, relation: reference}}}
+mappings:
+  - {source: api#/components/schemas/Ticket, target: Ticket, direction: toTarget}
+  - {source: api#/components/schemas/SeatKey, target: SeatKey, direction: toTarget}

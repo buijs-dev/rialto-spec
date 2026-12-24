@@ -1,0 +1,17 @@
+# expect: RIALTO-P050
+# capabilities: domain.value-object, mapping.enum
+# The keys of an enum mapping on two strings, where they would do nothing (M3.5): a tool that ignores them lets a reader
+# think that the values are converted.
+rialto: "1.0.0"
+info: {name: mapping-enum-none, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/correspondence.json, version: 1.0.0, status: current}
+types:
+  Parcel: {kind: value, properties: {note: {type: string, nullable: true}, code: {type: string, nullable: true}}}
+mappings:
+  - source: api#/components/schemas/Parcel
+    target: Parcel
+    direction: toTarget
+    properties:
+      note: {members: {a: b}, fallback: c}
+      code: {unknown: keep}

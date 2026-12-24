@@ -1,0 +1,5 @@
+# expect: RIALTO-K003
+# The version of the root comes first: a fragment is not checked against the schema of another version (K1.1).
+rialto: "2.0.0"
+info: {name: fragment-unsupported-version, version: 1.0.0}
+include: [parts/*.rialto.yaml]

@@ -1,0 +1,24 @@
+# expect: RIALTO-S002
+# capabilities: domain.entity, domain.projection, domain.relationship, persistence.atomic-multi-write, persistence.owned-child, persistence.read, persistence.reconcile.identity
+# The children of a stored projection are those of its source, under the names of the projection. The key of the owner is a
+# column of their table, which has no `owner_id` (K1.2).
+rialto: "1.0.0"
+info: {name: storage-projection-child, version: 1.0.0}
+sources:
+  db: {kind: sql, path: ../support/storage-variants.sql, dialect: postgresql}
+types:
+  Unit:
+    kind: entity
+    identity: [id]
+    aggregateRoot: true
+    properties:
+      id: {type: uuid}
+      seals: {type: list<Seal>, relation: owned}
+  UnitView: {kind: projection, source: Unit, properties: {id: id, closures: seals}}
+  Seal: {kind: entity, identity: [id], properties: {id: {type: uuid}}}
+storage:
+  UnitView:
+    table: db#unit
+    children:
+      closures: {parentKey: owner_id, reconcile: identity}
+  Seal: {table: db#seal}

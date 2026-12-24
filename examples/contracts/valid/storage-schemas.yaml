@@ -1,0 +1,11 @@
+# capabilities: domain.entity, persistence.read
+# Only a name that the contract uses must be in one SQL schema: `orders` is in two, but nothing refers to it. The table
+# `customer` of the other schema was dropped, which leaves the one with the column `name` (K1.9).
+rialto: "1.0.0"
+info: {name: storage-schemas, version: 1.0.0}
+sources:
+  db: {kind: sql, path: ../support/schemas.sql, dialect: postgresql}
+types:
+  Customer: {kind: entity, identity: [id], properties: {id: {type: uuid}, name: {type: string}}}
+storage:
+  Customer: {table: db#customer, columns: {id: id, name: name}}

@@ -1,0 +1,97 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "enum-formats",
+    "version": "1.0.0"
+  },
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Links": {
+        "type": "object",
+        "properties": {
+          "home": {
+            "type": "string",
+            "format": "uri",
+            "enum": [
+              "https://example.org"
+            ]
+          },
+          "all": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "enum": [
+                "https://example.org"
+              ]
+            }
+          },
+          "byName": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "format": "uri",
+              "enum": [
+                "https://example.org"
+              ]
+            }
+          }
+        }
+      },
+      "Mails": {
+        "type": "object",
+        "properties": {
+          "home": {
+            "type": "string",
+            "format": "email",
+            "enum": [
+              "hello@example.org"
+            ]
+          },
+          "all": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "email",
+              "enum": [
+                "hello@example.org"
+              ]
+            }
+          },
+          "byName": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "format": "email",
+              "enum": [
+                "hello@example.org"
+              ]
+            }
+          }
+        }
+      },
+      "NoValue": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "allOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          }
+        }
+      },
+      "Untyped": {
+        "type": "object",
+        "properties": {
+          "value": {}
+        }
+      }
+    }
+  }
+}

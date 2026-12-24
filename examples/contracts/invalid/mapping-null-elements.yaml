@@ -1,0 +1,17 @@
+# expect: RIALTO-P051
+# capabilities: domain.value-object, mapping.collection, mapping.nested
+# The elements of `stops` can be null, so a path that goes on through them can end in null (M3.12), and the schema
+# requires a `city` that is not null.
+rialto: "1.0.0"
+info: {name: mapping-null-elements, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/correspondence.json, version: 1.0.0, status: current}
+types:
+  Stop: {kind: value, properties: {city: {type: string}}}
+  Trip: {kind: value, properties: {stops: {type: list<Stop?>}}}
+mappings:
+  - source: Trip
+    target: api#/components/schemas/Trip
+    direction: toTarget
+    properties:
+      city: {source: stops.city}

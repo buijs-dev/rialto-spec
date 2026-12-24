@@ -1,0 +1,23 @@
+# capabilities: domain.value-object, mapping.collection, mapping.collection.set, mapping.enum
+# The members of an entry relate the elements of a list or set and the values of a map: closed values one to one, and
+# open strings with a fallback (M3.5).
+rialto: "1.0.0"
+info: {name: mapping-enum-elements, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/enum-elements.json, version: 1.0.0, status: current}
+types:
+  Colour: {kind: enum, members: [red, green]}
+  Palette:
+    kind: value
+    properties:
+      colours: {type: list<Colour>}
+      shades: {type: set<Colour>}
+      byName: {type: "map<string, Colour>"}
+mappings:
+  - source: api#/components/schemas/Palette
+    target: Palette
+    direction: toTarget
+    properties:
+      colours: {members: {RED: red, GREEN: green}}
+      shades: {members: {RED: red, GREEN: green}, fallback: red}
+      byName: {members: {RED: red, GREEN: green}}

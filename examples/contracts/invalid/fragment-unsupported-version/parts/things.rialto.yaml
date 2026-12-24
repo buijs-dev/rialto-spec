@@ -1,0 +1,3 @@
+rialto: "2.0.0"
+types:
+  Thing: {kind: record, fields: {id: uuid}}

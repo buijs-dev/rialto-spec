@@ -1,0 +1,16 @@
+# capabilities: domain.value-object
+# In a YAML source, the type null without quotes is the type null: in a list of types, and in a nullable reference, also
+# as the side of a mapping (M2.8).
+rialto: "1.0.0"
+info: {name: mapping-null-type, version: 1.0.0}
+sources:
+  labels: {kind: jsonschema, path: ../support/null-type.schema.yaml, version: 1.0.0, status: current}
+types:
+  Label:
+    kind: value
+    properties:
+      text: {type: string}
+      code: {type: string, nullable: true}
+      note: {type: string, nullable: true}
+mappings:
+  - {source: "labels#/$defs/MaybeLabel", target: Label, direction: toTarget}

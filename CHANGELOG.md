@@ -100,10 +100,36 @@ comes with the profile of its slice: slice 1 brings domain and mapping.
   gives a form a richer class, such as a URI for a `string` with `format: uri` (M3.1); it makes no other pair work
   without one. A contract that is valid is so for every generator.
 - An enum corresponds to an enum, a string form or `json` only (M3.13, `RIALTO-P052`), and a schema with `enum` and a
-  type other than `string` has the form of that type. Before, an enum corresponded to anything.
+  type other than `string` has the form of that type. Before, an enum corresponded to anything. A schema of type `string`
+  with `enum` is an enum whatever its `format`, also as the elements of an array or the values of a map.
 - The discriminator of a schema that is a variant of a union schema is a constant, as that of a contract variant is
   (M2.8, M3.10): it needs no entry, also when the contract names its discriminator differently. The document says what is
   a variant (`discriminator.mapping`, `oneOf`, `anyOf` or `allOf`), never an equal name.
+- A property of a mapping entry is mapped or ignored, never both (M2.8, `RIALTO-P025`), also when the entry maps only a
+  part of it, such as `address.city` next to `ignore: [address]`. With `custom: true`, `presence` or
+  `version: stored` the entry maps no value itself, so its property may be ignored.
+- The enum rules also hold for the elements of a list or set and the values of a map, which the `members` of the entry
+  relate (M3.5, `RIALTO-P050`). The keys of a map are left out.
+- `members`, `fallback` and `unknown` on a pair without an enum are an error (M3.5, `RIALTO-P050`), because they would do
+  nothing there. A value object with `wraps: string` is an open string, as M3.13 already said of its form.
+- A path that goes on through a list or set whose elements can be null can end in null (M3.12, `RIALTO-P051`), also that of
+  a projection property.
+- A schema that no value fits does not correspond to `json` or to a schema without a type either (M3.13, `RIALTO-P052`). One that admits null only needs
+  no mapping of its own, and a schema of an `integer` and one of a `number` admit the integers together (M2.8).
+- A reference to an entity whose identity is a value object maps through a mapping of its own with that value object
+  (M3.13, M4.1, `RIALTO-P052`).
+- Tables of one name in two SQL schemas are two tables, and a reference to that name is ambiguous (K1.9, `RIALTO-S002`).
+  A reference still names no SQL schema.
+- Each key of a `rest` per source names the source of its reference (K1.2, `RIALTO-K004`).
+- A test contract for the children of a stored projection (`RIALTO-S002`).
+- The `discriminator` column of a stored union is in the table of the union, with `strategy: joined` too (K1.2,
+  `RIALTO-S002`).
+- The bounds of an `int32`, `int64` or `decimal(p,s)` leave a value of that type (D3.1, `RIALTO-P047`): `minimum:
+  3000000000` on an `int32` does not, nor `exclusiveMinimum: 4` with `exclusiveMaximum: 5`.
+- In a YAML source, `type: null` without quotes is the type `null` (M2.8).
+- Test contracts for rules that no test contract covered: the view of `after: {navigate: …}` (`RIALTO-K004`), the
+  discriminator column of a union in one table (`RIALTO-S002`), a negated POSIX class in a `pattern` (`RIALTO-K002`) and a
+  contract over several files of another format version (`RIALTO-K003`).
 - On a side of the contract, a `source` or `ignore` path names a property at each step (M2.8, `RIALTO-P025`). Before,
   only its first name was checked.
 - A nested value and each pair of union variants need a mapping of their own, in each direction the entry declares

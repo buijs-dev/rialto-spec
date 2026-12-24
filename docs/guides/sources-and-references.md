@@ -175,7 +175,9 @@ contract does not change the order. After the two files above, `db#shipment.vers
 | The key does not accept the kind of the source, such as a mapping onto `db#member` | Rejects the reference | `RIALTO-S007` |
 | `db#shipment` names a table of the schema | Resolves it | — |
 | `db#shipment.version` names a table without that column, or a table the schema lacks | Rejects the reference | `RIALTO-S002` |
+| `db#orders`, where the migrations make `app.orders` and `audit.orders` | Rejects the reference: a reference names no SQL schema, so it could mean either table | `RIALTO-S002` |
 | The name before `#` is not under `sources` | Rejects the reference | `RIALTO-K004` |
+| A `rest` per source with `apiV1: api#/paths/~1shipments/get` | Rejects the reference: the key names another source than the reference | `RIALTO-K004` |
 | The source is declared but could not be loaded | Reports nothing more: the `RIALTO-S001` of the source is the finding | — |
 
 ## Edge cases
@@ -186,6 +188,7 @@ contract does not change the order. After the two files above, `db#shipment.vers
 | A key with `/` or `~` in it, such as the path `/shipments` | Escaped as in RFC 6901: `~1` for `/`, `~0` for `~`. `api#/paths/~1shipments/get` is the GET operation of `/shipments`. |
 | An SQL reference in another case than the DDL, such as `db#SHIPMENT` for `CREATE TABLE shipment` | Resolves: table and column names are compared without regard to case. |
 | A `$ref` to another file in a part of the document no reference uses | Not an error; the other file is not read. |
+| Two SQL schemas with a table of the same name that no reference uses | Not an error. A statement such as `ALTER TABLE audit.orders` changes the table of that schema only. |
 | A source that no reference uses | It is still loaded. A missing file is `RIALTO-S001` ([`invalid/missing-source.yaml`](../../examples/contracts/invalid/missing-source.yaml)). |
 | `V1.10__` and `V1.9__` | Compared part by part as numbers: `V1.9__` first. |
 | A timestamp as version, such as `V20261120120000__` | A number like any other; it comes after `V10__`. |

@@ -1,0 +1,17 @@
+# expect: RIALTO-S002
+# capabilities: domain.entity, domain.union, persistence.read, persistence.union
+# The variants of the union are in one table, which has no column category to tell them apart (K1.2).
+rialto: "1.0.0"
+info: {name: storage-union-discriminator, version: 1.0.0}
+sources:
+  db: {kind: sql, path: ../support/storage-variants.sql, dialect: postgresql}
+types:
+  Pallet: {kind: entity, identity: [id], properties: {id: {type: uuid}}}
+  Crate: {kind: entity, identity: [id], properties: {id: {type: uuid}}}
+  Unit: {kind: union, discriminator: kind, variants: {pallet: Pallet, crate: Crate}}
+storage:
+  Unit:
+    table: db#unit
+    union:
+      strategy: single-table
+      discriminator: category

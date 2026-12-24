@@ -1,0 +1,12 @@
+# expect: RIALTO-P052
+# capabilities: domain.value-object
+# No value is a string and an integer at once, so `value` holds nothing: it corresponds to no type, not even to `json`
+# (M3.13).
+rialto: "1.0.0"
+info: {name: mapping-no-value-json, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/correspondence.json, version: 1.0.0, status: current}
+types:
+  Impossible: {kind: value, properties: {value: {type: json, nullable: true}}}
+mappings:
+  - {source: api#/components/schemas/Impossible, target: Impossible, direction: toTarget}

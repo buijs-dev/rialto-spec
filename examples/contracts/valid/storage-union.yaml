@@ -1,0 +1,19 @@
+# capabilities: domain.entity, domain.union, persistence.read, persistence.union
+# The discriminator column is one of the table of the union, also with a table per variant (K1.2).
+rialto: "1.0.0"
+info: {name: storage-union, version: 1.0.0}
+sources:
+  db: {kind: sql, path: ../support/storage-variants.sql, dialect: postgresql}
+types:
+  Pallet: {kind: entity, identity: [id], properties: {id: {type: uuid}}}
+  Seal: {kind: entity, identity: [id], properties: {id: {type: uuid}}}
+  Unit: {kind: union, discriminator: kind, variants: {pallet: Pallet, seal: Seal}}
+storage:
+  Unit:
+    table: db#unit
+    union:
+      strategy: joined
+      discriminator: kind
+      variants:
+        Pallet: {table: db#pallet}
+        Seal: {table: db#seal}

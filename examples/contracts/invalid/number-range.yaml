@@ -1,0 +1,12 @@
+# expect: RIALTO-P047
+# capabilities: domain.value-object
+# Bounds that leave no value of the type (D3.1): no whole number lies between 4 and 5, and 3000000000 is no int32.
+rialto: "1.0.0"
+info: {name: number-range, version: 1.0.0}
+types:
+  Parcel:
+    kind: value
+    properties:
+      pieces: {type: int32, exclusiveMinimum: 4, exclusiveMaximum: 5}
+      grams: {type: int32, minimum: 3000000000}
+      length: {type: "decimal(3,1)", exclusiveMinimum: 0.1, exclusiveMaximum: 0.2}

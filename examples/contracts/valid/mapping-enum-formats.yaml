@@ -1,0 +1,15 @@
+# capabilities: mapping.enum
+# A string schema with `enum` is an enum, whatever its `format`, also as the elements of an array or the values of a map:
+# the members relate the values (M3.13, M3.5).
+rialto: "1.0.0"
+info: {name: mapping-enum-formats, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/enum-formats.json, version: 1.0.0, status: current}
+mappings:
+  - source: api#/components/schemas/Mails
+    target: api#/components/schemas/Links
+    direction: toTarget
+    properties:
+      home: {members: {hello@example.org: "https://example.org"}}
+      all: {members: {hello@example.org: "https://example.org"}}
+      byName: {members: {hello@example.org: "https://example.org"}}

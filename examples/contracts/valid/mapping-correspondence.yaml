@@ -1,0 +1,17 @@
+# capabilities: domain.value-object, mapping.collection, mapping.nested
+# The integers are what a schema of an integer and one of a number admit together (M2.8). A schema that admits null only
+# needs no mapping of its own, also opposite a value object or a list of them (M3.13).
+rialto: "1.0.0"
+info: {name: mapping-correspondence, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/correspondence.json, version: 1.0.0, status: current}
+types:
+  Place: {kind: value, properties: {city: {type: string}}}
+  Reading:
+    kind: value
+    properties:
+      count: {type: int32}
+      place: {type: Place, nullable: true}
+      places: {type: list<Place>, nullable: true}
+mappings:
+  - {source: api#/components/schemas/Reading, target: Reading, direction: toTarget}

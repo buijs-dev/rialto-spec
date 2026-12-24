@@ -1,0 +1,32 @@
+# expect: RIALTO-P025
+# capabilities: domain.value-object, mapping.nested, mapping.nested.path
+# An entry that maps a part of a property maps that property, so it cannot be ignored as well: `address` of the target in
+# the first mapping, and of the source in the second (M2.8, M2.10).
+rialto: "1.0.0"
+info: {name: mapping-ignored-part, version: 1.0.0}
+types:
+  Address:
+    kind: value
+    properties:
+      city: {type: string}
+  Person:
+    kind: value
+    properties:
+      address: {type: Address}
+  Row:
+    kind: value
+    properties:
+      town: {type: string}
+mappings:
+  - source: Row
+    target: Person
+    direction: toTarget
+    properties:
+      address.city: {source: town}
+    ignore: [address]
+  - source: Person
+    target: Row
+    direction: toTarget
+    properties:
+      town: {source: address.city}
+    ignore: [address]

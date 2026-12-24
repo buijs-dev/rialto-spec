@@ -1,0 +1,9 @@
+# capabilities: domain.entity, domain.union
+# The variants share one identity type (D2.6): the space after the comma of a map is optional, and the types are the same
+# with and without it (K2.12).
+rialto: "1.0.0"
+info: {name: union-identity-type, version: 1.0.0}
+types:
+  Route: {kind: entity, identity: [stops], properties: {stops: {type: "map<string, int32>"}}}
+  Detour: {kind: entity, identity: [stops], properties: {stops: {type: "map<string,int32>"}}}
+  Way: {kind: union, discriminator: kind, variants: {route: Route, detour: Detour}}

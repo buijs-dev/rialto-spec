@@ -1,0 +1,16 @@
+# expect: RIALTO-K004
+# capabilities: domain.entity, presentation.action [view], presentation.navigation [view]
+# An action navigates to a view that the contract does not declare (K1.2).
+rialto: "1.0.0"
+info: {name: navigate-view, version: 1.0.0}
+types:
+  Thing: {kind: entity, identity: [id], properties: {id: {type: uuid}}}
+operations:
+  removeThing: {output: Thing}
+views:
+  ThingDetail:
+    route: /things
+    actions:
+      remove:
+        operation: removeThing
+        after: {navigate: ThingList}

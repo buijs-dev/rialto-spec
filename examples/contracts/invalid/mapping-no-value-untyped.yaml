@@ -1,0 +1,12 @@
+# expect: RIALTO-P052
+# capabilities: none
+# No value is a string and an integer at once, so `value` holds nothing: it corresponds to no schema, not even to one
+# without a type (M3.13).
+rialto: "1.0.0"
+info: {name: mapping-no-value-untyped, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/enum-formats.json, version: 1.0.0, status: current}
+mappings:
+  - source: api#/components/schemas/NoValue
+    target: api#/components/schemas/Untyped
+    direction: toTarget

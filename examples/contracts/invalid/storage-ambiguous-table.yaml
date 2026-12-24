@@ -1,0 +1,11 @@
+# expect: RIALTO-S002
+# capabilities: domain.entity, persistence.read
+# The table `orders` is in two SQL schemas, and a reference cannot say which one it means (K1.2, K1.9).
+rialto: "1.0.0"
+info: {name: storage-ambiguous-table, version: 1.0.0}
+sources:
+  db: {kind: sql, path: ../support/schemas.sql, dialect: postgresql}
+types:
+  Order: {kind: entity, identity: [id], properties: {id: {type: uuid}}}
+storage:
+  Order: {table: db#orders, columns: {id: id}}

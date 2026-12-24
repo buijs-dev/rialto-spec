@@ -1,0 +1,25 @@
+# capabilities: domain.value-object, mapping.custom
+# A property may be ignored when authored code gives its value, and when the entries map only the property of that name
+# on the other side: the note of the source is left out, while the note of the target comes from remark (M2.8).
+rialto: "1.0.0"
+info: {name: mapping-ignored, version: 1.0.0}
+types:
+  Draft:
+    kind: value
+    properties:
+      title: {type: string}
+      note: {type: string}
+      remark: {type: string}
+  Post:
+    kind: value
+    properties:
+      title: {type: string}
+      note: {type: string}
+mappings:
+  - source: Draft
+    target: Post
+    direction: toTarget
+    properties:
+      title: {custom: true}
+      note: {source: remark}
+    ignore: [title, note]
