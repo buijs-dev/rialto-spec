@@ -5,13 +5,23 @@ name: Check
 # Whether the examples are valid contracts is not checked here because for that the tooling is needed.
 # rialto-jvm tests itself against the test contracts and the snippets of this repository,
 # and runs the conformance (rialto conformance).
+# On develop, dev.buijs.rialto:rialto-spec (the test contracts, the JSON Schema and contract.md as a zip) is then published
+# to Repsy, only when both other jobs passed. The test suites of rialto-jvm read it.
+#
+# A new push to a pull request cancels its running checks. On develop runs wait for each other instead, so an older snapshot
+# never replaces a newer one.
 on:
   push:
     branches: [ main, develop ]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -57,3 +67,14 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ github.token }}
       - run: npm run build
+
+  snapshot:
+    needs: [ check, site ]
+    if: github.ref == 'refs/heads/develop'
+    permissions:
+      contents: read
+      packages: read
+    uses: buijs-dev/ci-templates/.github/workflows/publish-snapshot.yml@main
+    with:
+      root-dir: ${{ vars.ROOT_DIR || '.' }}
+    secrets: inherit
