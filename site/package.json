@@ -5,8 +5,8 @@
   "private": true,
   "scripts": {
     "dev": "npm run sync && astro dev",
-    "sync": "node scripts/sync.mjs",
-    "prebuild": "node scripts/sync.mjs",
+    "sync": "node scripts/sync.mjs && node scripts/roadmap.mjs",
+    "prebuild": "npm run sync",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"
@@ -15,6 +15,7 @@
     "@astrojs/starlight": "^0.41.1",
     "@buijs-dev/fondamenta": "^0.2.0",
     "astro": "^7.4.13",
-    "sharp": "0.35.5"
+    "sharp": "0.35.5",
+    "yaml": "^2.9.1"
   }
 }

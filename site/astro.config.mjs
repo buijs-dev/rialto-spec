@@ -53,7 +53,7 @@ export default defineConfig({
                 },
                 {
                     label: 'Project',
-                    items: [{ slug: 'governance' }, { slug: 'contributing' }, { slug: 'changelog' }],
+                    items: [{ slug: 'roadmap' }, { slug: 'governance' }, { slug: 'contributing' }, { slug: 'changelog' }],
                 },
             ],
         }),

@@ -1,0 +1,45 @@
+# What rialto-spec does in each slice on the way to 1.0.0. The roadmap at https://rialto.buijs.dev/roadmap/ is built from
+# this file on develop. The slices and their names are in roadmap-slices.yaml of rialto-spec.
+#
+# status is planned, in-progress or done. The first pull request of a slice sets in-progress, and the pull request that
+# finishes the slice in this repository sets done. A slice that does not touch this repository is left out.
+slices:
+  "0":
+    status: done
+    summary: "the contract format with its JSON Schema, core (C1-C8), contract (K) and the shared test contracts"
+  "1":
+    status: done
+    summary: "the domain (D) and mapping (M) profiles, `jsonschema` sources and the Shipment example"
+  "2":
+    status: planned
+    summary: "the REST (R) and errors (E) profiles"
+  "3":
+    status: planned
+    summary: "the persistence (P) profile"
+  "3a":
+    status: planned
+    summary: "the rules for Flyway migrations in an `sql` source"
+  "3b":
+    status: planned
+    summary: "fixed names for `dialect` of an `sql` source"
+  "4":
+    status: planned
+    summary: "the query (Q) profile"
+  "5":
+    status: planned
+    summary: "the lifecycle (L) profile"
+  "6":
+    status: planned
+    summary: "the auth (S) profile"
+  "7":
+    status: planned
+    summary: "the events (A) profile"
+  "8":
+    status: planned
+    summary: "the presentation (U) profile"
+  "9":
+    status: planned
+    summary: "the versioning (V) profile"
+  "10":
+    status: planned
+    summary: "generators, conformance levels and the generator protocol (C9)"

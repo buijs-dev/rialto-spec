@@ -15,6 +15,14 @@ npm run dev                         # copies the Markdown, then serves http://lo
 npm run build && npm run preview    # the production build, as CI makes it
 ```
 
+[`scripts/roadmap.mjs`](scripts/roadmap.mjs) reads the `roadmap.yaml` of the other repositories from their `develop`
+branch on GitHub. To see local changes instead, name the directories that hold your checkouts, relative to the root of
+this repository:
+
+```sh
+ROADMAP_DIRS=..:../../fabrio npm run dev
+```
+
 The dev server does not watch the files outside `site/`: after editing one, run `npm run sync` to copy them again.
 
 `SITE_URL` and `SITE_BASE`, from the environment or `site/.env`, override where the site is served. Without them it is
@@ -31,6 +39,7 @@ The dev server does not watch the files outside `site/`: after editing one, run 
 | `docs/**/*.md` | Tooling and guides |
 | `spec/**/*.md` | The specification |
 | `examples/**/*.md` | Examples; a `README.md` is the index of its folder |
+| `roadmap-slices.yaml`, and `roadmap.yaml` of each repository | Roadmap |
 | `spec/*.schema.json` | Served at `/spec/<name>`, its `$id` |
 | The Markdown above | `llms.txt` (index) and `llms-full.txt` (the specification in reading order) |
 
@@ -53,4 +62,6 @@ The sidebar is in [`astro.config.mjs`](astro.config.mjs).
 
 ## Deployment
 
-[`pages.yml`](../.github/workflows/pages.yml) builds the site and deploys it to GitHub Pages on every push to `develop`.
+[`pages.yml`](../.github/workflows/pages.yml) builds the site and deploys it to GitHub Pages on every push to `develop`,
+and once a day for the roadmap of the other repositories. A `roadmap.yaml` that is missing or wrong fails the build, and
+the site that is online stays.

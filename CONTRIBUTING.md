@@ -22,6 +22,9 @@
 
 2. Add a line under `[Unreleased]` in the [changelog](CHANGELOG.md).
 
+3. Does the pull request start or finish a slice in this repository? Set its status in [roadmap.yaml](roadmap.yaml) to
+   `in-progress` or `done`. This is a fixed step of every slice, in every repository with a `roadmap.yaml`.
+
 ## Layout
 
 | Path | Contents |
@@ -34,6 +37,7 @@
 | `docs/guides/` | One guide per feature (informative): Why, How it works, Scenarios, Edge cases, Design decisions, Requirements. A guide cites requirements and does not repeat them |
 | `GOVERNANCE.md` | Roles, decisions, versions and conformance |
 | `site/` | The site at [rialto.buijs.dev](https://rialto.buijs.dev/), built from the Markdown of this repository; see [site/README.md](site/README.md) to run it locally and for where its pages come from |
+| `roadmap-slices.yaml`, `roadmap.yaml` | The slices on the way to 1.0.0, and what this repository does in each; the site shows them as the [roadmap](https://rialto.buijs.dev/roadmap/) |
 | `examples/shipment/` | The one example every document draws from (grows with the slices) |
 | `examples/contracts/` | Shared test contracts every implementation must validate the same way |
 | `tools/bin/check_spec.dart` | Consistency checks of the documents |

@@ -1,0 +1,19 @@
+# The slices on the way to 1.0.0, in order, and the repositories that take part.
+# The roadmap at https://rialto.buijs.dev/roadmap/ shows them.
+# Each repository contains a roadmap.yaml which describes how far it is for each slice.
+repositories: [rialto-spec, rialto-jvm, rialto-dart, fabrio-jvm, fabrio-dart, rialto-registry, rialto-forge]
+
+slices:
+  - { id: "0", name: Foundation }
+  - { id: "1", name: Domain and mapping }
+  - { id: "2", name: REST and errors }
+  - { id: "3", name: Persistence }
+  - { id: "3a", name: Flyway migrations }
+  - { id: "3b", name: MySQL and MariaDB }
+  - { id: "4", name: Query }
+  - { id: "5", name: Lifecycle }
+  - { id: "6", name: Auth }
+  - { id: "7", name: Events }
+  - { id: "8", name: Presentation }
+  - { id: "9", name: Versioning and compatibility }
+  - { id: "10", name: Ecosystem }

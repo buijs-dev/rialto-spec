@@ -179,4 +179,6 @@ comes with the profile of its slice: slice 1 brings domain and mapping.
 **Project**
 
 - The site [rialto.buijs.dev](https://rialto.buijs.dev/), built from this repository.
+- A [roadmap](https://rialto.buijs.dev/roadmap/) on the site: the slices on the way to 1.0.0 and their status in every
+  repository, read from the `roadmap.yaml` of each.
 - Licensed under the Apache License 2.0.
