@@ -12,7 +12,15 @@ Directory copyOfTheRepository() {
   for (final name in ['spec', 'examples', 'docs']) {
     _copyDirectory(Directory('${repository.path}/$name'), Directory('${copy.path}/$name'));
   }
-  for (final name in ['README.md', 'CONTRIBUTING.md', 'GOVERNANCE.md', 'CHANGELOG.md', 'LICENSE', 'NOTICE']) {
+  for (final name in [
+    'README.md',
+    'CONTRIBUTING.md',
+    'GOVERNANCE.md',
+    'CHANGELOG.md',
+    'LICENSE',
+    'NOTICE',
+    'roadmap.yaml',
+  ]) {
     File('${repository.path}/$name').copySync('${copy.path}/$name');
   }
   // CONTRIBUTING.md links to the README of the site.
