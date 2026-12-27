@@ -1,0 +1,19 @@
+name: Publish Release
+
+# Merging the release pull request (develop into main) publishes dev.buijs.rialto:rialto-spec in the tagged version to
+# Repsy, moves the tag to main and creates the GitHub Release from its changelog section.
+on:
+  pull_request:
+    types: [ closed ]
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    uses: buijs-dev/ci-templates/.github/workflows/publish-release.yml@main
+    with:
+      root-dir: ${{ vars.ROOT_DIR || '.' }}
+      target: repsy
+    secrets: inherit

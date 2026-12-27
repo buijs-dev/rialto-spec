@@ -7,6 +7,9 @@ name: Pages
 on:
   push:
     branches: [ develop ]
+  # The roadmap also comes from the other repositories: a daily build picks up their changes.
+  schedule:
+    - cron: '17 4 * * *'
   workflow_dispatch:
 
 permissions:
