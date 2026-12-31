@@ -13,8 +13,16 @@ types:
   Partly: {kind: union, discriminator: method, variants: {card: Card, invoice: Invoice}}
   Elsewhere: {kind: union, discriminator: method, variants: {card: Card, invoice: Invoice}}
 mappings:
-  - {source: api#/components/schemas/Card, target: Card, direction: toTarget}
-  - {source: api#/components/schemas/Invoice, target: Invoice, direction: toTarget}
+  - source: api#/components/schemas/Card
+    target: Card
+    direction: toTarget
+    properties:
+      number: {source: number}
+  - source: api#/components/schemas/Invoice
+    target: Invoice
+    direction: toTarget
+    properties:
+      reference: {source: reference}
   - {source: api#/components/schemas/Payment, target: ByValue, direction: toTarget}
   - source: api#/components/schemas/Payment
     target: Partly

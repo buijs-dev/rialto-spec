@@ -1,7 +1,7 @@
 # expect: RIALTO-P050
 # capabilities: domain.value-object, mapping.enum
 # The schemas that apply to a property hold together, in any order (M2.8): the level of PlainFirst and of EnumFirst
-# is a closed enum, which equal names do not map, and urgent is no value of Widened (M3.5).
+# is a closed enum, which needs members, and urgent is no value of Widened (M3.5).
 rialto: "1.0.0"
 info: {name: mapping-composed, version: 1.0.0}
 sources:
@@ -13,10 +13,18 @@ types:
     properties:
       level: {type: Level}
 mappings:
-  - {source: composed#/$defs/PlainFirst, target: Parcel, direction: toTarget}
-  - {source: composed#/$defs/EnumFirst, target: Parcel, direction: toTarget}
+  - source: composed#/$defs/PlainFirst
+    target: Parcel
+    direction: toTarget
+    properties:
+      level: {source: level}
+  - source: composed#/$defs/EnumFirst
+    target: Parcel
+    direction: toTarget
+    properties:
+      level: {source: level}
   - source: composed#/$defs/Widened
     target: Parcel
     direction: toTarget
     properties:
-      level: {members: {low: low, high: high, urgent: high}}
+      level: {source: level, members: {low: low, high: high, urgent: high}}

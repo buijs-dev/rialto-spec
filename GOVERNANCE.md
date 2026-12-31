@@ -2,7 +2,8 @@
 
 Rialto is an open specification with a single owner. This page says who decides, how the specification
 changes, how versions work, and what it means to implement Rialto. It is deliberately light: the
-project is young, and the rules are meant to grow with the community rather than ahead of it.
+project is young, and the rules are meant to grow with the community rather than ahead of it. The rules on
+this page apply from version 1.0.0. Before that, the owner changes the specification directly.
 
 ## Roles
 

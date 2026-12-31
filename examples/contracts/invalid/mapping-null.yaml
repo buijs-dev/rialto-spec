@@ -20,5 +20,9 @@ mappings:
   target: Order
   direction: toTarget
   properties:
+    id: {source: id}
+    lines: {source: lines}
+    note: {source: note}
     code:
+      source: code
       converter: {toTarget: decodeCode, nulls: pass}

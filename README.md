@@ -66,7 +66,12 @@ types:
 
 # 3. Say which OpenAPI schema corresponds to which domain type
 mappings:
-  - {source: api#/components/schemas/Shipment, target: Shipment, direction: both}
+  - source: api#/components/schemas/Shipment
+    target: Shipment
+    direction: both
+    properties:
+      id: {source: id}
+      note: {source: note}
 
 # 4. Say which table and columns hold it
 storage:

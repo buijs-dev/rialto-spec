@@ -23,5 +23,11 @@ mappings:
     target: label#/$defs/ShippingLabel
     direction: toTarget
     properties:
+      carrier: {source: carrier}
       trackingCode: {source: id}
-  - {source: parcels#/definitions/Parcel, target: Parcel, direction: toTarget}
+    ignore: [weightGrams]
+  - source: parcels#/definitions/Parcel
+    target: Parcel
+    direction: toTarget
+    properties:
+      reference: {source: reference}

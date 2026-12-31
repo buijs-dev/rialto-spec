@@ -19,4 +19,9 @@ types:
       id: {type: uuid}
       warehouse: {type: Warehouse, relation: reference}
 mappings:
-  - {source: ShipmentCopy, target: Shipment, direction: toTarget}
+  - source: ShipmentCopy
+    target: Shipment
+    direction: toTarget
+    properties:
+      id: {source: id}
+      warehouse: {source: warehouse}

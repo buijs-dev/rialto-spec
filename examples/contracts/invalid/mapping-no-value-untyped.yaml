@@ -10,3 +10,5 @@ mappings:
   - source: api#/components/schemas/NoValue
     target: api#/components/schemas/Untyped
     direction: toTarget
+    properties:
+      value: {source: value}

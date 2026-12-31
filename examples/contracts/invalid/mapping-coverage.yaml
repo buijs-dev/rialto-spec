@@ -26,4 +26,6 @@ mappings:
   target: Thing
   direction: toSource
   properties:
+    id: {source: id}
     shade: {source: colour}
+  ignore: [hue, note, size]

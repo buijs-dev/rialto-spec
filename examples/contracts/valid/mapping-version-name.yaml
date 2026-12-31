@@ -1,6 +1,6 @@
 # capabilities: domain.entity, mapping.direction.reverse, mapping.enum, persistence.optimistic-concurrency, persistence.read
 # The version of the schema is the stored one (M2.9), and the enum of the same name is a property of the product itself.
-# The entry is no enum mapping, so it needs no members (M3.5, M3.12).
+# The entry is no enum mapping, so it needs no members, and the version of the product is ignored (M3.5, M2.11).
 rialto: "1.0.0"
 info: {name: mapping-version-name, version: 1.0.0}
 sources:
@@ -24,4 +24,6 @@ mappings:
     target: Product
     direction: both
     properties:
+      id: {source: id}
       version: {version: stored}
+    ignore: [version]

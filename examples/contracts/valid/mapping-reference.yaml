@@ -35,8 +35,37 @@ types:
       origin: {type: Depot, relation: reference}
       stops: {type: list<Depot>, relation: reference}
 mappings:
-  - {source: api#/components/schemas/Depot, target: Depot, direction: toTarget}
-  - {source: api#/components/schemas/Route, target: Route, direction: toTarget}
-  - {source: api#/components/schemas/Branch, target: Route, direction: toTarget}
-  - {source: api#/components/schemas/Slot, target: Slot, direction: toTarget}
-  - {source: api#/components/schemas/Reservation, target: Booking, direction: toTarget}
+  - source: api#/components/schemas/Depot
+    target: Depot
+    direction: toTarget
+    properties:
+      id: {source: id}
+      name: {source: name}
+  - source: api#/components/schemas/Route
+    target: Route
+    direction: toTarget
+    properties:
+      id: {source: id}
+      depot: {source: depot}
+      origin: {source: origin}
+      stops: {source: stops}
+  - source: api#/components/schemas/Branch
+    target: Route
+    direction: toTarget
+    properties:
+      id: {source: id}
+      depot: {source: depot}
+      origin: {source: origin}
+      stops: {source: stops}
+  - source: api#/components/schemas/Slot
+    target: Slot
+    direction: toTarget
+    properties:
+      day: {source: day}
+      dock: {source: dock}
+  - source: api#/components/schemas/Reservation
+    target: Booking
+    direction: toTarget
+    properties:
+      id: {source: id}
+      slot: {source: slot}

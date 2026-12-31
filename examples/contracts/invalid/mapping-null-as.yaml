@@ -17,4 +17,5 @@ mappings:
   target: Order
   direction: toTarget
   properties:
-    lines: {nullAs: empty}
+    id: {source: id}
+    lines: {source: lines, nullAs: empty}

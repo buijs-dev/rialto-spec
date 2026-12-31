@@ -12,8 +12,28 @@ types:
     properties:
       note: {type: string, nullable: true}
 mappings:
-  - {source: forms#/$defs/OwnId, target: Note, direction: toTarget}
-  - {source: forms#/$defs/Anchor, target: Note, direction: toTarget}
-  - {source: forms#/$defs/Dynamic, target: Note, direction: toTarget}
-  - {source: forms#/$defs/Embedded, target: Note, direction: toTarget}
-  - {source: forms#/$defs/InNot, target: Note, direction: toTarget}
+  - source: forms#/$defs/OwnId
+    target: Note
+    direction: toTarget
+    properties:
+      note: {source: note}
+  - source: forms#/$defs/Anchor
+    target: Note
+    direction: toTarget
+    properties:
+      note: {source: note}
+  - source: forms#/$defs/Dynamic
+    target: Note
+    direction: toTarget
+    properties:
+      note: {source: note}
+  - source: forms#/$defs/Embedded
+    target: Note
+    direction: toTarget
+    properties:
+      note: {source: note}
+  - source: forms#/$defs/InNot
+    target: Note
+    direction: toTarget
+    properties:
+      note: {source: note}

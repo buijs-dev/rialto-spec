@@ -1,0 +1,14 @@
+# expect: RIALTO-P025
+# capabilities: domain.value-object
+# The remark of the source goes nowhere, and no entry says so (M2.11).
+rialto: "1.0.0"
+info: {name: mapping-unnamed-source, version: 1.0.0}
+types:
+  Draft: {kind: value, properties: {title: {type: string}, remark: {type: string}}}
+  Post: {kind: value, properties: {title: {type: string}}}
+mappings:
+  - source: Draft
+    target: Post
+    direction: toTarget
+    properties:
+      title: {source: title}

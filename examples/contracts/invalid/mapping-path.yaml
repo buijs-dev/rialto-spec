@@ -42,6 +42,7 @@ mappings:
   target: CreateMatch
   direction: toTarget
   properties:
+    name: {source: name}
     loadouts.attributes: {source: loadoutAttributes}
     favourite.attributes: {source: loadoutAttributes}
     loadout.colour: {source: loadoutAttributes}

@@ -1,0 +1,17 @@
+# expect: RIALTO-P025
+# capabilities: domain.value-object
+# The schema declares a property called address.city, so that text does not name the city inside address: address has no
+# name (M2.12, M2.11).
+rialto: "1.0.0"
+info: {name: mapping-names, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/mapping-names.json, version: 1.0.0, status: current}
+types:
+  Person: {kind: value, properties: {city: {type: string}}}
+mappings:
+- source: api#/components/schemas/Person
+  target: Person
+  direction: toTarget
+  properties:
+    city: {source: address.city}
+  ignore: [first-name, $type, Id, "@id", a/b]

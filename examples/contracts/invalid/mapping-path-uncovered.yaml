@@ -1,0 +1,16 @@
+# expect: RIALTO-P025
+# capabilities: domain.value-object, mapping.nested, mapping.nested.path
+# The path key builds an address without its city, which is required: ignoring it is no coverage (M2.10, M2.2).
+rialto: "1.0.0"
+info: {name: mapping-path-uncovered, version: 1.0.0}
+types:
+  Address: {kind: value, properties: {street: {type: string, nullable: true}, city: {type: string}}}
+  Row: {kind: value, properties: {street: {type: string, nullable: true}, city: {type: string}}}
+  Person: {kind: value, properties: {address: {type: Address}}}
+mappings:
+  - source: Row
+    target: Person
+    direction: toTarget
+    properties:
+      address.street: {source: street}
+    ignore: [city, address.city]

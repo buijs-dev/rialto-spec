@@ -1,0 +1,37 @@
+# capabilities: domain.value-object, mapping.custom
+# Names that only an external schema can have, as a source, as a key and in ignore. The schema declares both address.city
+# and address: the longest name wins, also inside address (M2.12).
+rialto: "1.0.0"
+info: {name: mapping-names, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/mapping-names.json, version: 1.0.0, status: current}
+types:
+  Person:
+    kind: value
+    properties:
+      firstName: {type: string}
+      kind: {type: string}
+      id: {type: string}
+      city: {type: string}
+      zipCode: {type: string}
+mappings:
+- source: api#/components/schemas/Person
+  target: Person
+  direction: toTarget
+  properties:
+    firstName: {source: first-name}
+    kind: {source: $type}
+    id: {source: Id}
+    city: {source: address.city}
+    zipCode: {source: address.zip.code}
+  ignore: ["@id", a/b, address.street]
+- source: Person
+  target: api#/components/schemas/Person
+  direction: toTarget
+  properties:
+    first-name: {source: firstName}
+    $type: {source: kind}
+    Id: {source: id}
+    address.city: {source: city}
+    address: {custom: true}
+  ignore: ["@id", a/b, zipCode]

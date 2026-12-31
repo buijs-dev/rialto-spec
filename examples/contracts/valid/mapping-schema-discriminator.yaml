@@ -14,5 +14,13 @@ mappings:
     target: api#/components/schemas/PetDto
     direction: both
     variants: {cat: CAT, dog: DOG}
-  - {source: Cat, target: api#/components/schemas/CatDto, direction: both}
-  - {source: Dog, target: api#/components/schemas/DogDto, direction: both}
+  - source: Cat
+    target: api#/components/schemas/CatDto
+    direction: both
+    properties:
+      name: {source: name}
+  - source: Dog
+    target: api#/components/schemas/DogDto
+    direction: both
+    properties:
+      name: {source: name}

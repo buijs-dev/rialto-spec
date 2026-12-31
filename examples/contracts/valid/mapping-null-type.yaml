@@ -13,4 +13,10 @@ types:
       code: {type: string, nullable: true}
       note: {type: string, nullable: true}
 mappings:
-  - {source: "labels#/$defs/MaybeLabel", target: Label, direction: toTarget}
+  - source: "labels#/$defs/MaybeLabel"
+    target: Label
+    direction: toTarget
+    properties:
+      text: {source: text}
+      code: {source: code}
+      note: {source: note}

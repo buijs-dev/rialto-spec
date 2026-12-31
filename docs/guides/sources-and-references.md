@@ -35,7 +35,11 @@ sources:
 types:
   Shipment: {kind: entity, identity: [id], properties: {id: {type: uuid}}}
 mappings:
-  - {source: api#/components/schemas/Shipment, target: Shipment, direction: toTarget}
+  - source: api#/components/schemas/Shipment
+    target: Shipment
+    direction: toTarget
+    properties:
+      id: {source: id}
 storage:
   Shipment: {table: db#shipment, columns: {id: public_id}}
 ```
@@ -77,7 +81,11 @@ as a shared `label.schema.json` often is:
 sources:
   label: {kind: jsonschema, path: label.schema.json, version: 1.2.0, status: current}
 mappings:
-  - {source: label#, target: Label, direction: toTarget}
+  - source: label#
+    target: Label
+    direction: toTarget
+    properties:
+      code: {source: code}
 ```
 
 This only works for documents. An SQL source has no "whole document" to point at, so `db#` does not resolve

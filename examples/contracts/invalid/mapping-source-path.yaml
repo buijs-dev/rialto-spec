@@ -13,3 +13,4 @@ mappings:
     direction: toTarget
     properties:
       place: {source: address.town}
+    ignore: [address.city]

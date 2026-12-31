@@ -8,16 +8,20 @@ are in the [mapping profile](../spec/profiles/mapping.md), and when the two diff
 
 - **A key under `properties` always names a property of the target.** `source` always names one of the source.
   `direction` only says which way the values go: `toTarget`, `toSource` or `both`.
-- **Properties with the same name correspond without an entry.** Enum members never do: you always list them.
-- **A forgotten required property is an error.** So is an enum value that has nowhere to go. A forgotten
-  *nullable* property is not: it stays null.
+- **You name every property of both sides,** under `properties` or in `ignore`. Equal names never correspond by
+  themselves, so `id` needs `id: {source: id}`.
+- **Whatever you forget is an error:** a property, also a nullable one, and an enum value that has nowhere to go.
+
+Some examples are shortened. A comment then says where the other properties go.
 
 | I want to … | Use | Rule |
 |---|---|---|
 | give enum values their counterpart | `members: {RUSH: express}` | [M3.5](../spec/profiles/mapping.md#m3-presence-and-conversions) |
 | catch all other enum values | `fallback: standard` | [M3.5](../spec/profiles/mapping.md#m3-presence-and-conversions) |
+| map a property | `id: {source: id}` | [M2.11](../spec/profiles/mapping.md#m2-correspondence-and-coverage) |
 | rename a property | `note: {source: deliveryNote}` | [M2.8](../spec/profiles/mapping.md#m2-correspondence-and-coverage) |
-| stop two equal names from corresponding | `ignore: [code]` | [M2.8](../spec/profiles/mapping.md#m2-correspondence-and-coverage) |
+| map a name such as `first-name` or `$type` | `firstName: {source: first-name}` | [M2.12](../spec/profiles/mapping.md#m2-correspondence-and-coverage) |
+| leave a property out | `ignore: [legacyCode]` | [M2.11](../spec/profiles/mapping.md#m2-correspondence-and-coverage) |
 | turn flat properties into a nested object | `address.city: {source: city}` | [M2.10](../spec/profiles/mapping.md#m2-correspondence-and-coverage) |
 | know whether the caller sent a property | `noteSent: {presence: note}` | [M3.11](../spec/profiles/mapping.md#m3-presence-and-conversions) |
 | convert a value with my own function | `converter: {toTarget: dayInAmsterdam}` | [M3.7](../spec/profiles/mapping.md#m3-presence-and-conversions) |
@@ -43,6 +47,7 @@ mappings:
     direction: toTarget
     properties:
       priority:
+        source: priority
         members: {NORMAL: standard, RUSH: express}
         fallback: standard
 ```
@@ -57,7 +62,7 @@ That `LEGACY` becomes `standard` is a choice of Shipment. Rialto only asks that 
 `fallback`, and the contract is rejected:
 
 ```text
-error[RIALTO-P050] shipment.rialto.yaml:1308:5 #/mappings/50/properties/priority:
+error[RIALTO-P050] shipment.rialto.yaml:1490:5 #/mappings/50/properties/priority:
   'priority' leaves [LEGACY] of the values of
   api#/components/schemas/WarehouseService/priority without a
   counterpart; equal names do not correspond (M3.5)
@@ -84,7 +89,8 @@ cannot see that difference, so you state which members belong together.
 
 **Watch out**
 
-- Equal names do not help. Two enums with exactly the same members still need `members: {draft: draft, …}`.
+- Equal names do not help. Two enums with exactly the same members still need `members: {draft: draft, …}`, or a
+  `fallback` that catches them.
 - With `direction: both`, the values also travel back:
   - `members` is then one-to-one. With both `NORMAL: standard` and `LEGACY: standard`, nobody can tell what
     `standard` becomes on the way back.
@@ -106,6 +112,7 @@ mappings:
     direction: both
     properties:
       note: {source: deliveryNote}
+      # … and the other properties
 ```
 
 This one entry works both ways. Toward the target, `deliveryNote` fills `note`. Toward the source, `note` fills
@@ -115,18 +122,16 @@ This one entry works both ways. Toward the target, `deliveryNote` fills `note`. 
 
 **Watch out**
 
-- Forget the entry, and `note` gets no value. When `note` is required, the contract is rejected (`RIALTO-P025`).
-  When it is nullable or has a default, **you get no error**, because a missing value is allowed there.
+- Forget the entry, and the contract is rejected (`RIALTO-P025`): nothing names `note` or `deliveryNote`. That is also so
+  when both are nullable.
 - Two entries cannot fill the same property.
 
-Rules: [M2.3](../spec/profiles/mapping.md#m2-correspondence-and-coverage), [M2.8](../spec/profiles/mapping.md#m2-correspondence-and-coverage)
+Rules: [M2.3](../spec/profiles/mapping.md#m2-correspondence-and-coverage), [M2.8](../spec/profiles/mapping.md#m2-correspondence-and-coverage), [M2.11](../spec/profiles/mapping.md#m2-correspondence-and-coverage)
 
 ## How do I leave a property out?
 
-Often you do nothing. A property that only the source has is not used when the values go to the target.
-
-You need `ignore` when both sides have a property with the same name that means something else. Then `ignore` stops
-them from corresponding, and the target property gets its value in another way:
+List it under `ignore`. The API below still sends a `legacyCode` that your type does not have, and your type has an
+`archivedAt` that the API does not send:
 
 ```yaml
 mappings:
@@ -134,34 +139,57 @@ mappings:
     target: Product
     direction: toTarget
     properties:
-      code: {custom: true}
-    ignore: [code]
+      name: {source: name}
+    ignore: [legacyCode, archivedAt]
 ```
+
+**Why.** A property that is in neither list was forgotten, or somebody decided to drop it. A tool cannot tell which, so
+you write the decision down. When the API gets a new property, the contract is rejected until you decide what to do
+with it.
 
 **Watch out**
 
-- `ignore` does not make a required property optional. Without the entry with `custom: true`, this contract is
-  rejected with `RIALTO-P025`, because `code` gets no value.
-- With `direction: both`, the properties that the source requires need a value too.
+- `ignore` does not make a required property optional. If `archivedAt` were required, this contract would be rejected
+  with `RIALTO-P025`, because nothing gives it a value.
+- When both sides have a `note` that means something else, and your `note` comes from `remark`, then write
+  `note: {source: remark}` and `ignore: [note]`. The entry maps your `note`, and `ignore` leaves out the one of the API.
 
-Rules: [M2.2](../spec/profiles/mapping.md#m2-correspondence-and-coverage), [M2.8](../spec/profiles/mapping.md#m2-correspondence-and-coverage)
+**What do I not have to name?**
+
+- The discriminator of a union variant: its value is fixed.
+- A property of a shape that the caller does not send, such as an `id` with `role: application`: the shape already says
+  where it comes from.
+
+Rules: [M2.2](../spec/profiles/mapping.md#m2-correspondence-and-coverage), [M2.8](../spec/profiles/mapping.md#m2-correspondence-and-coverage), [M2.11](../spec/profiles/mapping.md#m2-correspondence-and-coverage)
 
 ## How do I map a nested object?
 
-Give the nested object a mapping of its own. The outer mapping finds it by itself:
+Name the property in the outer mapping, and give the nested object a mapping of its own:
 
 ```yaml
 mappings:
-  - {source: api#/components/schemas/Shipment, target: Shipment, direction: both}
-  - {source: api#/components/schemas/Address, target: Address, direction: both}
+  - source: api#/components/schemas/Shipment
+    target: Shipment
+    direction: both
+    properties:
+      destination: {source: destination}
+      # … and the other properties
+  - source: api#/components/schemas/Address
+    target: Address
+    direction: both
+    properties:
+      street: {source: street}
+      city: {source: city}
 ```
 
-**Why.** That two types are both called `Address` says nothing about what they mean. The second line states it once,
-for every place where an address occurs.
+The first mapping says which property holds the address. The second says how an address is mapped.
+
+**Why.** That two types are both called `Address` says nothing about what they mean. The second mapping states it
+once, for every place where an address occurs.
 
 **Watch out**
 
-- Without the second line you get `RIALTO-P052`.
+- Without the second mapping you get `RIALTO-P052`.
 - The nested mapping has to go in the same direction as the outer one.
 - In the API document, the property has to be a `$ref` to a schema with a name. A mapping cannot point at a schema
   that is written inline.
@@ -179,6 +207,7 @@ mappings:
     target: Pickup
     direction: both
     properties:
+      name: {source: name}
       address.street: {source: street}
       address.city: {source: city}
 ```
@@ -187,14 +216,52 @@ mappings:
 {"street": "Kade 1", "city": "Utrecht"}   ⇄   address: {street: "Kade 1", city: "Utrecht"}
 ```
 
+Every property of the address has a line of its own here too. To leave the street out, ignore it on both sides:
+
+```yaml
+mappings:
+  - source: api#/components/schemas/Pickup
+    target: Pickup
+    direction: both
+    properties:
+      name: {source: name}
+      address.city: {source: city}
+    ignore: [street, address.street]
+```
+
+The other way round, the path is in `source`. With a nested API and a flat type, you write `city: {source: address.city}`.
+
 **Watch out**
 
-- The path has exactly two names, and its entry always has a `source`.
+- You cannot leave out a property that the address requires, such as `city`. The address cannot be built without it, so
+  the contract is rejected (`RIALTO-P025`), also when you ignore it.
+- A key with a path has exactly two names, and its entry always has a `source`.
 - The first name is a value object or an owned child, never a list, set or map.
 - When none of the flat properties is sent, the whole `address` counts as not sent. A partial update then leaves it
   unchanged.
 
-Rule: [M2.10](../spec/profiles/mapping.md#m2-correspondence-and-coverage)
+Rules: [M2.10](../spec/profiles/mapping.md#m2-correspondence-and-coverage), [M2.11](../spec/profiles/mapping.md#m2-correspondence-and-coverage)
+
+## What if the API uses a name like `first-name` or `$type`?
+
+Write it exactly as the API does. Your own type keeps its own name:
+
+```yaml
+properties:
+  firstName: {source: first-name}
+  kind: {source: $type}
+ignore: ["@id"]
+```
+
+**Watch out**
+
+- YAML itself needs quotes around some names, such as `"@id"`.
+- A dot separates the names of a path. If the API has a property that is really called `address.city`, you write
+  `source: address.city` and get that property. The longest name that the schema declares wins.
+
+Which name the property gets in generated code is up to the generator.
+
+Rules: [M2.12](../spec/profiles/mapping.md#m2-correspondence-and-coverage)
 
 ## What happens to null, and to a property that is not sent?
 
@@ -222,6 +289,7 @@ mappings:
     target: PatchNote
     direction: toTarget
     properties:
+      note: {source: note}
       noteSent: {presence: note}
 ```
 
@@ -258,7 +326,7 @@ mappings:
     target: Delivery
     direction: toTarget
     properties:
-      day: {converter: {toTarget: dayInAmsterdam}}
+      day: {source: day, converter: {toTarget: dayInAmsterdam}}
 ```
 
 **Watch out**
@@ -302,7 +370,8 @@ mappings:
     target: Shipment
     direction: toTarget
     properties:
-      serviceCodes: {onDuplicate: keepFirst}
+      serviceCodes: {source: serviceCodes, onDuplicate: keepFirst}
+      # … and the other properties
 ```
 
 **Watch out**
@@ -321,11 +390,20 @@ mappings:
     target: Payment
     direction: both
     variants: {CARD: card, INVOICE: invoice}
-  - {source: api#/components/schemas/CardPayment, target: CardPayment, direction: both}
-  - {source: api#/components/schemas/InvoicePayment, target: InvoicePayment, direction: both}
+  - source: api#/components/schemas/CardPayment
+    target: CardPayment
+    direction: both
+    properties:
+      number: {source: number}
+  - source: api#/components/schemas/InvoicePayment
+    target: InvoicePayment
+    direction: both
+    properties:
+      reference: {source: reference}
 ```
 
-The names under `variants` are the values of the discriminator, the property that says which variant it is.
+The names under `variants` are the values of the discriminator, the property that says which variant it is. The mapping of
+the union names no properties: the mappings of the variants do.
 
 **Watch out**
 
@@ -340,7 +418,7 @@ Rule: [M3.10](../spec/profiles/mapping.md#m3-presence-and-conversions)
 
 | Code | What is wrong | Read |
 |---|---|---|
-| `RIALTO-P025` | A required property gets no value, or a name does not exist | [rename](#how-do-i-rename-a-property), [leave out](#how-do-i-leave-a-property-out) |
+| `RIALTO-P025` | A property is not named, a required property gets no value, or a name does not exist | [rename](#how-do-i-rename-a-property), [leave out](#how-do-i-leave-a-property-out) |
 | `RIALTO-P039` | A `presence` flag that cannot work | [null and not sent](#what-happens-to-null-and-to-a-property-that-is-not-sent) |
 | `RIALTO-P050` | An enum value or a variant has no counterpart | [enum values](#how-do-i-map-enum-values), [unions](#how-do-i-map-a-union) |
 | `RIALTO-P051` | A null can come in and has nowhere to go | [null and not sent](#what-happens-to-null-and-to-a-property-that-is-not-sent) |

@@ -11,7 +11,11 @@ types:
   Standard: {kind: value, properties: {days: {type: int32}}}
   Delivery: {kind: union, discriminator: method, variants: {express: Express, standard: Standard}}
 mappings:
-  - {source: api#/components/schemas/Standard, target: Standard, direction: toTarget}
+  - source: api#/components/schemas/Standard
+    target: Standard
+    direction: toTarget
+    properties:
+      days: {source: days}
   - source: api#/components/schemas/Delivery
     target: Delivery
     direction: both

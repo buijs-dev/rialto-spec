@@ -11,5 +11,14 @@ types:
   Seat: {kind: entity, identity: [key], properties: {key: {type: SeatKey}}}
   Ticket: {kind: value, properties: {seat: {type: Seat, relation: reference}}}
 mappings:
-  - {source: api#/components/schemas/InlineTicket, target: Ticket, direction: toTarget}
-  - {source: api#/components/schemas/SeatKey, target: SeatKey, direction: toTarget}
+  - source: api#/components/schemas/InlineTicket
+    target: Ticket
+    direction: toTarget
+    properties:
+      seat: {source: seat}
+  - source: api#/components/schemas/SeatKey
+    target: SeatKey
+    direction: toTarget
+    properties:
+      row: {source: row}
+      number: {source: number}

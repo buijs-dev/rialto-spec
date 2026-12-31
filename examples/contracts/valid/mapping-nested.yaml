@@ -19,11 +19,30 @@ types:
   Standard: {kind: value, properties: {days: {type: int32}}}
   Delivery: {kind: union, discriminator: method, variants: {express: Express, standard: Standard}}
 mappings:
-  - {source: api#/components/schemas/Address, target: Address, direction: toTarget}
-  - {source: Address, target: api#/components/schemas/Address, direction: toTarget}
-  - {source: api#/components/schemas/Parcel, target: Parcel, direction: both}
+  - source: api#/components/schemas/Address
+    target: Address
+    direction: toTarget
+    properties:
+      street: {source: street}
+  - source: Address
+    target: api#/components/schemas/Address
+    direction: toTarget
+    properties:
+      street: {source: street}
+  - source: api#/components/schemas/Parcel
+    target: Parcel
+    direction: both
+    properties:
+      sender: {source: sender}
+      receiver: {source: receiver}
+      stops: {source: stops}
+      stopsByName: {source: stopsByName}
   - {source: api#/components/schemas/Express, target: Express, direction: both}
-  - {source: api#/components/schemas/Standard, target: Standard, direction: both}
+  - source: api#/components/schemas/Standard
+    target: Standard
+    direction: both
+    properties:
+      days: {source: days}
   - source: api#/components/schemas/Delivery
     target: Delivery
     direction: both

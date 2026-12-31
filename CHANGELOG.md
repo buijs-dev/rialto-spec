@@ -84,6 +84,11 @@ comes with the profile of its slice: slice 1 brings domain and mapping.
   which direction, with paths, presence flags, conversions, nested values and collections. A tool checks the coverage
   of each mapping (`RIALTO-P025`), its presence flags (`RIALTO-P039`) and its enum members and union variants
   (`RIALTO-P050`): in each direction the entry declares, and between two schemas too.
+- A mapping names each property of both sides, under `properties` or in `ignore` (M2.11, `RIALTO-P025`), also a nullable
+  one and one of a child that a path goes into. Equal names never make two properties correspond, so an entry always
+  says where its value comes from: `id: {source: id}`. A path key covers what the child requires (M2.10).
+- A mapping can name every property of an external schema, such as `first-name`, `$type` or one that is really called
+  `address.city` (M2.12). In a path, the longest name that the schema declares wins.
 - An external schema with `nullable: true` and an `allOf` of exactly one schema, the way OpenAPI 3.0 writes a
   reference that admits null, is the form of a nullable reference (M2.8): the whole admits null. It holds nothing else
   but a `type` and annotations. Such a reference to a union is that union, so its mapping declares `variants`

@@ -10,6 +10,6 @@ mappings:
     target: api#/components/schemas/Links
     direction: toTarget
     properties:
-      home: {members: {hello@example.org: "https://example.org"}}
-      all: {members: {hello@example.org: "https://example.org"}}
-      byName: {members: {hello@example.org: "https://example.org"}}
+      home: {source: home, members: {hello@example.org: "https://example.org"}}
+      all: {source: all, members: {hello@example.org: "https://example.org"}}
+      byName: {source: byName, members: {hello@example.org: "https://example.org"}}

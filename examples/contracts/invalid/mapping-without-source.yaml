@@ -1,0 +1,13 @@
+# expect: RIALTO-K002
+# An entry says where its value comes from, also when both sides have a property of that name (M2.11).
+rialto: "1.0.0"
+info: {name: mapping-without-source, version: 1.0.0}
+types:
+  Draft: {kind: value, properties: {title: {type: string}}}
+  Post: {kind: value, properties: {title: {type: string}}}
+mappings:
+  - source: Draft
+    target: Post
+    direction: toTarget
+    properties:
+      title: {}
