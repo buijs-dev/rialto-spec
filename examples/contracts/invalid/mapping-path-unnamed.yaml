@@ -1,0 +1,16 @@
+# expect: RIALTO-P025
+# capabilities: domain.value-object, mapping.nested, mapping.nested.path
+# The path key names the city of the address, and nothing names its street, which is nullable (M2.11).
+rialto: "1.0.0"
+info: {name: mapping-path-unnamed, version: 1.0.0}
+types:
+  Address: {kind: value, properties: {street: {type: string, nullable: true}, city: {type: string}}}
+  Row: {kind: value, properties: {street: {type: string, nullable: true}, city: {type: string}}}
+  Person: {kind: value, properties: {address: {type: Address}}}
+mappings:
+  - source: Row
+    target: Person
+    direction: toTarget
+    properties:
+      address.city: {source: city}
+    ignore: [street]

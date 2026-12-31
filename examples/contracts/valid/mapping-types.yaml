@@ -22,3 +22,11 @@ mappings:
 - source: api#/components/schemas/Reading
   target: Reading
   direction: both
+  properties:
+    id: {source: id}
+    link: {source: link}
+    count: {source: count}
+    price: {source: price}
+    takenAt: {source: takenAt}
+    tags: {source: tags}
+    size: {source: size}

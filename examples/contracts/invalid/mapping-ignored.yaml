@@ -21,11 +21,13 @@ mappings:
     target: Post
     direction: toTarget
     properties:
+      title: {source: title}
       note: {source: note}
-    ignore: [note]
+    ignore: [note, remark]
   - source: Draft
     target: Post
     direction: toTarget
     properties:
+      title: {source: title}
       note: {source: remark}
-    ignore: [remark]
+    ignore: [remark, note]

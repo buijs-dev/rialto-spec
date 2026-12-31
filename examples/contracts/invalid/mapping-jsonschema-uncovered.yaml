@@ -1,6 +1,6 @@
 # expect: RIALTO-P025
 # capabilities: domain.entity
-# The schema requires carrier, which neither a property of Shipment nor a source covers (M2.8).
+# The schema requires carrier, which no entry covers: ignoring it is no coverage (M2.8, M2.2).
 rialto: "1.0.0"
 info: {name: mapping-jsonschema-uncovered, version: 1.0.0}
 sources:
@@ -17,3 +17,4 @@ mappings:
     direction: toTarget
     properties:
       trackingCode: {source: id}
+    ignore: [carrier, weightGrams]

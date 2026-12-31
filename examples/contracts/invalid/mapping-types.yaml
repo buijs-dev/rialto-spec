@@ -21,3 +21,10 @@ mappings:
 - source: api#/components/schemas/Sample
   target: Sample
   direction: both
+  properties:
+    id: {source: id}
+    amount: {source: amount}
+    day: {source: day}
+    tags: {source: tags}
+    label: {source: label}
+    contact: {source: contact}

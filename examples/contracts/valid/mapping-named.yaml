@@ -1,0 +1,29 @@
+# capabilities: domain.value-object, mapping.nested, mapping.nested.path
+# Each property of both sides is mapped or ignored, also inside a child that a path goes into. An entry that maps the child
+# as a whole names all of it, so a path next to it leaves nothing unnamed (M2.11).
+rialto: "1.0.0"
+info: {name: mapping-named, version: 1.0.0}
+types:
+  Address: {kind: value, properties: {street: {type: string, nullable: true}, city: {type: string}}}
+  Row: {kind: value, properties: {street: {type: string, nullable: true}, city: {type: string}}}
+  Person: {kind: value, properties: {address: {type: Address}}}
+  Card: {kind: value, properties: {address: {type: Address}, city: {type: string}}}
+mappings:
+  - source: Row
+    target: Person
+    direction: toTarget
+    properties:
+      address.city: {source: city}
+    ignore: [street, address.street]
+  - source: Person
+    target: Row
+    direction: toTarget
+    properties:
+      city: {source: address.city}
+    ignore: [address.street, street]
+  - source: Person
+    target: Card
+    direction: toTarget
+    properties:
+      address: {source: address}
+      city: {source: address.city}

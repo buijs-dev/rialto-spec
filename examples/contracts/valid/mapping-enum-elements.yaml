@@ -18,6 +18,6 @@ mappings:
     target: Palette
     direction: toTarget
     properties:
-      colours: {members: {RED: red, GREEN: green}}
-      shades: {members: {RED: red, GREEN: green}, fallback: red}
-      byName: {members: {RED: red, GREEN: green}}
+      colours: {source: colours, members: {RED: red, GREEN: green}}
+      shades: {source: shades, members: {RED: red, GREEN: green}, fallback: red}
+      byName: {source: byName, members: {RED: red, GREEN: green}}

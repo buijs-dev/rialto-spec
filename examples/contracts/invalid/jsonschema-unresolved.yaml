@@ -12,4 +12,8 @@ types:
       id: {type: uuid}
 mappings:
   # The document loads, but it has no schema ReturnLabel.
-  - {source: Shipment, target: label#/$defs/ReturnLabel, direction: toTarget}
+  - source: Shipment
+    target: label#/$defs/ReturnLabel
+    direction: toTarget
+    properties:
+      trackingCode: {source: id}

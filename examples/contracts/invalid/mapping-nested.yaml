@@ -17,6 +17,20 @@ types:
   Stop: {kind: value, properties: {street: {type: string}}}
   Postcard: {kind: value, properties: {sender: {type: Stop}}}
 mappings:
-  - {source: api#/components/schemas/Address, target: Address, direction: toTarget}
-  - {source: api#/components/schemas/Letter, target: Letter, direction: both}
-  - {source: Letter, target: Postcard, direction: toTarget}
+  - source: api#/components/schemas/Address
+    target: Address
+    direction: toTarget
+    properties:
+      street: {source: street}
+  - source: api#/components/schemas/Letter
+    target: Letter
+    direction: both
+    properties:
+      sender: {source: sender}
+      stops: {source: stops}
+  - source: Letter
+    target: Postcard
+    direction: toTarget
+    properties:
+      sender: {source: sender}
+    ignore: [stops]

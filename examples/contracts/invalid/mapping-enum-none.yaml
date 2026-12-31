@@ -13,5 +13,5 @@ mappings:
     target: Parcel
     direction: toTarget
     properties:
-      note: {members: {a: b}, fallback: c}
-      code: {unknown: keep}
+      note: {source: note, members: {a: b}, fallback: c}
+      code: {source: code, unknown: keep}

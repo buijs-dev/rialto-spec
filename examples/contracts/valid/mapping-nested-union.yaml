@@ -11,9 +11,17 @@ types:
   Dispatch: {kind: value, properties: {delivery: {type: Delivery}}}
 mappings:
   - {source: Express, target: api#/components/schemas/Express, direction: toTarget}
-  - {source: Standard, target: api#/components/schemas/Standard, direction: toTarget}
+  - source: Standard
+    target: api#/components/schemas/Standard
+    direction: toTarget
+    properties:
+      days: {source: days}
   - source: Delivery
     target: api#/components/schemas/Delivery
     direction: toTarget
     variants: {express: express, standard: standard}
-  - {source: Dispatch, target: api#/components/schemas/Dispatch, direction: toTarget}
+  - source: Dispatch
+    target: api#/components/schemas/Dispatch
+    direction: toTarget
+    properties:
+      delivery: {source: delivery}

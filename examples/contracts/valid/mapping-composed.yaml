@@ -16,14 +16,14 @@ mappings:
     target: Parcel
     direction: toTarget
     properties:
-      level: {members: {low: low}}
+      level: {source: level, members: {low: low}}
   - source: composed#/$defs/EnumFirst
     target: Parcel
     direction: toTarget
     properties:
-      level: {members: {low: low}}
+      level: {source: level, members: {low: low}}
   - source: composed#/$defs/Widened
     target: Parcel
     direction: toTarget
     properties:
-      level: {members: {low: low, high: high}}
+      level: {source: level, members: {low: low, high: high}}

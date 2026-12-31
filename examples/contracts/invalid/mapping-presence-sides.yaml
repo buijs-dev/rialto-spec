@@ -27,9 +27,14 @@ mappings:
   target: MatchView
   direction: both
   properties:
+    id: {source: id}
+    name: {source: name}
+    score: {source: score}
     scoreSet: {presence: score}
+  ignore: [scoreSet, loadoutId, loadoutAttributes]
 - source: Edge
   target: EdgeFlags
   direction: toTarget
   properties:
     noted: {presence: note}
+  ignore: [note]

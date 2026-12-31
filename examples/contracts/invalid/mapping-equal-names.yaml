@@ -1,0 +1,10 @@
+# expect: RIALTO-P025
+# capabilities: domain.value-object
+# The title of both sides has the same name and type, but no entry names it (M2.11).
+rialto: "1.0.0"
+info: {name: mapping-equal-names, version: 1.0.0}
+types:
+  Draft: {kind: value, properties: {title: {type: string}}}
+  Post: {kind: value, properties: {title: {type: string}}}
+mappings:
+  - {source: Draft, target: Post, direction: toTarget}

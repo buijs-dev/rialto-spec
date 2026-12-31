@@ -19,5 +19,6 @@ mappings:
     target: Palette
     direction: toTarget
     properties:
-      shades: {members: {RED: red, GREEN: green}}
-      byName: {members: {RED: red, GREEN: green, BLUE: red}}
+      colours: {source: colours}
+      shades: {source: shades, members: {RED: red, GREEN: green}}
+      byName: {source: byName, members: {RED: red, GREEN: green, BLUE: red}}

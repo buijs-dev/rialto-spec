@@ -1,4 +1,5 @@
-# expect: RIALTO-K002
+# expect: RIALTO-P025
+# capabilities: domain.entity, domain.relationship, domain.shape, domain.value-provider, lifecycle.create, mapping.custom, mapping.nested, mapping.nested.path
 # A path key of three names, and a path key without source (M2.10).
 rialto: "1.0.0"
 info: {name: mapping-path-schema, version: 1.0.0}
@@ -37,5 +38,6 @@ mappings:
   target: CreateMatch
   direction: toTarget
   properties:
+    name: {source: name}
     loadout.attributes.extra: {source: loadoutAttributes}
     loadout.id: {custom: true}

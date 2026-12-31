@@ -9,5 +9,14 @@ types:
   Depot: {kind: projection, source: Warehouse, properties: [id, name]}
   Visit: {kind: value, properties: {depot: {type: Depot}}}
 mappings:
-  - {source: Depot, target: api#/components/schemas/Depot, direction: toTarget}
-  - {source: Visit, target: api#/components/schemas/Visit, direction: toTarget}
+  - source: Depot
+    target: api#/components/schemas/Depot
+    direction: toTarget
+    properties:
+      id: {source: id}
+      name: {source: name}
+  - source: Visit
+    target: api#/components/schemas/Visit
+    direction: toTarget
+    properties:
+      depot: {source: depot}

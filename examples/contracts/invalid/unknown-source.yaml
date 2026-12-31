@@ -12,4 +12,8 @@ types:
       id: {type: uuid}
 mappings:
   # `catalog` is not under sources, so the reference does not resolve (K1.2).
-  - {source: "catalog#/components/schemas/Thing", target: Thing, direction: toTarget}
+  - source: catalog#/components/schemas/Thing
+    target: Thing
+    direction: toTarget
+    properties:
+      id: {source: id}

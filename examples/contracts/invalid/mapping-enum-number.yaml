@@ -9,5 +9,13 @@ types:
   Numbered: {kind: value, properties: {state: {type: int32}}}
   Flagged: {kind: value, properties: {state: {type: boolean}}}
 mappings:
-  - {source: Named, target: Numbered, direction: toTarget}
-  - {source: Named, target: Flagged, direction: toTarget}
+  - source: Named
+    target: Numbered
+    direction: toTarget
+    properties:
+      state: {source: state}
+  - source: Named
+    target: Flagged
+    direction: toTarget
+    properties:
+      state: {source: state}

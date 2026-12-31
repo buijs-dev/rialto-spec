@@ -17,3 +17,6 @@ mappings:
 - source: api#/components/schemas/Tally
   target: Tally
   direction: toTarget
+  properties:
+    count: {source: count}
+    cleared: {source: cleared}

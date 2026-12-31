@@ -11,4 +11,8 @@ types:
     properties:
       street: {type: string}
 mappings:
-  - {source: parcels#/definitions/Address, target: Address, direction: toTarget}
+  - source: parcels#/definitions/Address
+    target: Address
+    direction: toTarget
+    properties:
+      street: {source: street}

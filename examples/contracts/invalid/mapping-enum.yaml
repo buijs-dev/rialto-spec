@@ -36,29 +36,37 @@ types:
     properties:
       inner: {type: Missing}
 mappings:
-  - {source: api#/components/schemas/Thing, target: ByName, direction: toTarget}
+  - source: api#/components/schemas/Thing
+    target: ByName
+    direction: toTarget
+    properties:
+      state: {source: state}
+    ignore: [priority]
   - source: api#/components/schemas/Thing
     target: Missing
     direction: toTarget
     properties:
-      state: {members: {draft: draft}}
+      state: {source: state, members: {draft: draft}}
+    ignore: [priority]
   - source: api#/components/schemas/Thing
     target: Closed
     direction: toTarget
     properties:
-      priority: {members: {low: low, high: high}}
+      priority: {source: priority, members: {low: low, high: high}}
+    ignore: [state]
   - source: api#/components/schemas/Levelled
     target: Widened
     direction: both
     properties:
-      level: {members: {LOW: low, HIGH: high}, fallback: low}
+      level: {source: level, members: {LOW: low, HIGH: high}, fallback: low}
   - source: Tagged
     target: Closed
     direction: toTarget
     properties:
-      priority: {members: {low: low, high: high}}
+      priority: {source: priority, members: {low: low, high: high}}
   - source: api#/components/schemas/Thing
     target: Wrapped
     direction: toTarget
     properties:
       inner.state: {source: state}
+    ignore: [priority]

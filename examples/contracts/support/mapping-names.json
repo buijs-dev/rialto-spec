@@ -1,0 +1,57 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "mapping-names",
+    "version": "1.0.0"
+  },
+  "security": [],
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Person": {
+        "type": "object",
+        "required": [
+          "first-name",
+          "$type",
+          "Id",
+          "address.city",
+          "address"
+        ],
+        "properties": {
+          "first-name": {
+            "type": "string"
+          },
+          "$type": {
+            "type": "string"
+          },
+          "Id": {
+            "type": "string"
+          },
+          "@id": {
+            "type": "string"
+          },
+          "a/b": {
+            "type": "string"
+          },
+          "address.city": {
+            "type": "string"
+          },
+          "address": {
+            "type": "object",
+            "required": [
+              "zip.code"
+            ],
+            "properties": {
+              "zip.code": {
+                "type": "string"
+              },
+              "street": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

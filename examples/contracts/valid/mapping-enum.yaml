@@ -32,18 +32,18 @@ mappings:
     target: Thing
     direction: both
     properties:
-      state: {members: {draft: draft, done: done}}
-      priority: {members: {standard: standard, express: express}, unknown: keep}
+      state: {source: state, members: {draft: draft, done: done}}
+      priority: {source: priority, members: {standard: standard, express: express}, unknown: keep}
   - source: api#/components/schemas/Levelled
     target: Item
     direction: toTarget
     properties:
-      level: {members: {LOW: low, HIGH: high}, fallback: low}
+      level: {source: level, members: {LOW: low, HIGH: high}, fallback: low}
   - source: Tagged
     target: Item
     direction: toTarget
     properties:
-      level: {members: {low: low, high: high}, fallback: low}
+      level: {source: level, members: {low: low, high: high}, fallback: low}
   - source: api#/components/schemas/Levelled
     target: Holder
     direction: toTarget

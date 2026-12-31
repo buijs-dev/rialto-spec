@@ -9,4 +9,8 @@ sources:
 types:
   Impossible: {kind: value, properties: {value: {type: json, nullable: true}}}
 mappings:
-  - {source: api#/components/schemas/Impossible, target: Impossible, direction: toTarget}
+  - source: api#/components/schemas/Impossible
+    target: Impossible
+    direction: toTarget
+    properties:
+      value: {source: value}

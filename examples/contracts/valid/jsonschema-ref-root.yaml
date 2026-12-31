@@ -12,5 +12,13 @@ types:
     properties:
       reference: {type: string}
 mappings:
-  - {source: Parcel, target: refs#/definitions/Alias, direction: toTarget}
-  - {source: Parcel, target: refs#/definitions/Beside, direction: toTarget}
+  - source: Parcel
+    target: refs#/definitions/Alias
+    direction: toTarget
+    properties:
+      reference: {source: reference}
+  - source: Parcel
+    target: refs#/definitions/Beside
+    direction: toTarget
+    properties:
+      reference: {source: reference}

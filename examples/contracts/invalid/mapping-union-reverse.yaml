@@ -10,8 +10,16 @@ types:
   Invoice: {kind: value, properties: {method: {type: string}, reference: {type: string}}}
   Payment: {kind: union, discriminator: method, variants: {card: Card, invoice: Invoice}}
 mappings:
-  - {source: api#/components/schemas/Card, target: Card, direction: both}
-  - {source: api#/components/schemas/Invoice, target: Invoice, direction: both}
+  - source: api#/components/schemas/Card
+    target: Card
+    direction: both
+    properties:
+      number: {source: number}
+  - source: api#/components/schemas/Invoice
+    target: Invoice
+    direction: both
+    properties:
+      reference: {source: reference}
   - source: api#/components/schemas/Payment
     target: Payment
     direction: both

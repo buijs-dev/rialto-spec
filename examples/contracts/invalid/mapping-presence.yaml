@@ -35,15 +35,20 @@ mappings:
   target: PatchMatch
   direction: toTarget
   properties:
+    score: {source: score}
     scoreSet: {presence: points}
     noteSet: {presence: note}
+  ignore: [note]
 - source: Match
   target: MatchFlags
   direction: toTarget
   properties:
     scoreSet: {presence: score}
-- source: api#/components/schemas/Match
+  ignore: [id, name, score, scoreSet, noteSet]
+- source: api#/components/schemas/PatchMatch
   target: Match
   direction: toSource
   properties:
+    score: {source: score}
     scoreSet: {presence: score}
+  ignore: [note, id, name, noteSet]

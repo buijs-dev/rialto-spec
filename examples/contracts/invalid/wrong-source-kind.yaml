@@ -12,4 +12,8 @@ types:
     properties:
       id: {type: uuid}
 mappings:
-  - {source: db#member, target: Thing, direction: toTarget}
+  - source: db#member
+    target: Thing
+    direction: toTarget
+    properties:
+      id: {source: id}

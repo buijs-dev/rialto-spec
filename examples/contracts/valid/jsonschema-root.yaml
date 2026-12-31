@@ -12,4 +12,9 @@ types:
       reference: {type: string}
       weightGrams: {type: int64, nullable: true}
 mappings:
-  - {source: parcel#, target: Parcel, direction: toTarget}
+  - source: parcel#
+    target: Parcel
+    direction: toTarget
+    properties:
+      reference: {source: reference}
+      weightGrams: {source: weightGrams}

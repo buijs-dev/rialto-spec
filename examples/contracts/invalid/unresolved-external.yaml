@@ -12,4 +12,8 @@ types:
       id: {type: uuid}
 mappings:
   # The source loads, but it has no schema Missing.
-  - {source: api#/components/schemas/Missing, target: Thing, direction: toTarget}
+  - source: api#/components/schemas/Missing
+    target: Thing
+    direction: toTarget
+    properties:
+      id: {source: id}
