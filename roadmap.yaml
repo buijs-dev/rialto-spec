@@ -11,7 +11,7 @@ slices:
     status: done
     summary: "the domain (D) and mapping (M) profiles, `jsonschema` sources and the Shipment example"
   "2":
-    status: planned
+    status: in-progress
     summary: "the REST (R) and errors (E) profiles"
   "3":
     status: planned

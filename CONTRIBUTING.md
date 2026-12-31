@@ -33,6 +33,7 @@
 | `spec/contract-1.0.0.schema.json` | JSON Schema of the contract format |
 | `spec/profiles/` | One profile per layer (from slice 1, one slice per profile) |
 | `spec/generators.md` | What a generator must document; generators themselves live in their own repositories (slice 10) |
+| `handbook/` | One chapter per profile for contract authors (informative); see [Handbook](#handbook) |
 | `docs/` | Tooling overview and the vocabulary of the annotations (informative) |
 | `docs/guides/` | One guide per feature (informative): Why, How it works, Scenarios, Edge cases, Design decisions, Requirements. A guide cites requirements and does not repeat them |
 | `GOVERNANCE.md` | Roles, decisions, versions and conformance |
@@ -79,6 +80,21 @@ Write a requirement as a list item starting with its identifier:
 - Use "binding" only as field binding, operation binding or protocol binding (as CloudEvents defines it).
 - Implementation status and known gaps belong in the implementation's repository.
 - Every requirement group shows its use: a line `Examples:` under its heading links to the Shipment scenarios and test contracts that exercise it. Run `dart run tools/bin/example_links.dart` after adding a scenario or test contract.
+
+## Handbook
+
+The specification decides, the handbook explains. When the two differ, the specification is right.
+
+- Write for someone who writes a contract and does not know the specification.
+- Start a chapter with "At a glance": the most important rules, what you get when you write nothing, and a table from
+  what the reader wants to what they write.
+- Every other heading is a question or a task. Below it come an example, the reason, a list "Watch out" and links to the
+  requirements. Leave out a part that has nothing to say.
+- "Watch out" names what a reader would expect and what does not happen. It names no library.
+- Do not use the key words of BCP 14 in capitals. They belong to requirements.
+- Take examples from Shipment and the test contracts where they fit, and validate every example with the tooling. When
+  an example shows a choice of Shipment, say so.
+- End with what the chapter leaves out, and where to find it.
 
 ## What the checks cover
 

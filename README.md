@@ -178,6 +178,9 @@ example grows with the slices.
 3. [Core](spec/core.md): terminology and the rules every generator follows.
 4. Profiles, one per layer, in their slices.
 
+To write a contract, start with the handbook. It explains the rules with examples and starts with one chapter,
+[Mapping](handbook/mapping.md).
+
 Every requirement has a stable id, such as `K1.2`, with a letter per document (C, K, A, D, E, L, R, M, P, Q, S, U,
 V), and uses the keywords MUST, SHOULD and MAY (BCP 14). Every document ends with the rationale for its choices.
 

@@ -15,7 +15,7 @@ const base = (env.SITE_BASE || '/').replace(/\/$/, '');
 const repository = 'https://github.com/buijs-dev/rialto-spec/blob/develop';
 
 const top = ['README.md', 'GOVERNANCE.md', 'CONTRIBUTING.md', 'CHANGELOG.md'];
-const folders = ['docs', 'spec', 'examples'];
+const folders = ['docs', 'spec', 'handbook', 'examples'];
 
 const markdown = [];
 const walk = (directory) => {
@@ -104,7 +104,7 @@ for (const schema of readdirSync(join(root, 'spec')).filter((name) => name.endsW
 const siteUrl = (env.SITE_URL || 'https://rialto.buijs.dev') + base;
 const order = ['README.md', 'spec/overview.md', 'spec/contract.md', 'spec/core.md',
     ...markdown.filter((file) => file.startsWith('spec/profiles/')).sort(),
-    'spec/generators.md', 'examples/shipment/README.md', 'examples/contracts/README.md'].filter((file) => known.has(file));
+    'spec/generators.md', ...markdown.filter((file) => file.startsWith('handbook/')).sort(), 'examples/shipment/README.md', 'examples/contracts/README.md'].filter((file) => known.has(file));
 const titleOf = (file) => (readFileSync(join(root, file), 'utf8').match(/^# (.+)$/m) || [, file])[1].trim();
 const index = ['# Rialto', '', '> A contract-driven architecture for generated applications: one contract, read by generators',
     '> in any language, binds OpenAPI, AsyncAPI and SQL to one domain.', '',

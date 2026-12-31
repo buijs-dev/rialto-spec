@@ -20,6 +20,8 @@ comes with the profile of its slice: slice 1 brings domain and mapping.
   [sources and references](docs/guides/sources-and-references.md),
   [remote sources and the lock](docs/guides/remote-sources.md) and [types](docs/guides/types.md).
 
+- The handbook explains the specification to contract authors, with examples. Its first chapter is
+  [mapping](handbook/mapping.md).
 - The [overview](spec/overview.md), [core](spec/core.md) and the [contract format](spec/contract.md). Core defines the
   terms and the rules every generator follows (C1–C8).
 - Every requirement has a stable id, such as `K1.2`, so tools, tests and findings can cite it. Requirements use MUST,

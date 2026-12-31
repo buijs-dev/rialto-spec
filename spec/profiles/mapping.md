@@ -6,6 +6,8 @@ Status: Profile of Specification 1.0.0-rc.1. Requirements use the prefix M and f
 
 A mapper converts a value of one representation (the source) into a new value of another (the target), following the declared correspondence and conversions. Typical pairs are a transport DTO and a domain type. A mapper does not load relationships, call business logic, authorize or update an existing object in place.
 
+The [handbook](../../handbook/mapping.md) explains this profile to contract authors, with examples. It is informative.
+
 ## Example
 
 From [shipment.rialto.yaml](../../examples/shipment/shipment.rialto.yaml), shortened:

@@ -38,6 +38,7 @@ The dev server does not watch the files outside `site/`: after editing one, run 
 | `GOVERNANCE.md`, `CONTRIBUTING.md`, `CHANGELOG.md` | Governance, contributing, changelog |
 | `docs/**/*.md` | Tooling and guides |
 | `spec/**/*.md` | The specification |
+| `handbook/**/*.md` | The handbook |
 | `examples/**/*.md` | Examples; a `README.md` is the index of its folder |
 | `roadmap-slices.yaml`, and `roadmap.yaml` of each repository | Roadmap |
 | `spec/*.schema.json` | Served at `/spec/<name>`, its `$id` |

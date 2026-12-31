@@ -13,6 +13,7 @@ val specZip = tasks.register<Zip>("specZip") {
         include("examples/**")
         include("spec/**")
         include("docs/**")
+        include("handbook/**")
         include("README.md")
     }
 }
