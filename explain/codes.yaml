@@ -1,0 +1,3 @@
+# What each diagnostic code means, in one line. The requirements of a code are in the table in spec/contract.md.
+RIALTO-P050: An enum value or a union variant has no counterpart.
+RIALTO-P052: Two values do not fit together, or a nested object has no mapping of its own.

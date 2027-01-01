@@ -9,7 +9,7 @@ Directory copyOfTheRepository() {
   final copy = Directory.systemTemp.createTempSync('rialto-spec-');
   addTearDown(() => copy.deleteSync(recursive: true));
 
-  for (final name in ['spec', 'examples', 'docs', 'handbook']) {
+  for (final name in ['spec', 'examples', 'docs', 'handbook', 'explain']) {
     _copyDirectory(Directory('${repository.path}/$name'), Directory('${copy.path}/$name'));
   }
   for (final name in [

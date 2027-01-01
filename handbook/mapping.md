@@ -16,8 +16,8 @@ Some examples are shortened. A comment then says where the other properties go.
 
 | I want to … | Use | Rule |
 |---|---|---|
-| give enum values their counterpart | `members: {RUSH: express}` | [M3.5](../spec/profiles/mapping.md#m3-presence-and-conversions) |
-| catch all other enum values | `fallback: standard` | [M3.5](../spec/profiles/mapping.md#m3-presence-and-conversions) |
+| give enum values their counterpart | `members: {RUSH: express}` | [M3.5b](../spec/profiles/mapping.md#m3-presence-and-conversions) |
+| catch all other enum values | `fallback: standard` | [M3.5b](../spec/profiles/mapping.md#m3-presence-and-conversions), [M3.5c](../spec/profiles/mapping.md#m3-presence-and-conversions) |
 | map a property | `id: {source: id}` | [M2.11](../spec/profiles/mapping.md#m2-correspondence-and-coverage) |
 | rename a property | `note: {source: deliveryNote}` | [M2.8](../spec/profiles/mapping.md#m2-correspondence-and-coverage) |
 | map a name such as `first-name` or `$type` | `firstName: {source: first-name}` | [M2.12](../spec/profiles/mapping.md#m2-correspondence-and-coverage) |
@@ -65,7 +65,7 @@ That `LEGACY` becomes `standard` is a choice of Shipment. Rialto only asks that 
 error[RIALTO-P050] shipment.rialto.yaml:1490:5 #/mappings/50/properties/priority:
   'priority' leaves [LEGACY] of the values of
   api#/components/schemas/WarehouseService/priority without a
-  counterpart; equal names do not correspond (M3.5)
+  counterpart; equal names do not correspond (M3.5b)
 ```
 
 You can repair it in two ways:
@@ -99,7 +99,7 @@ cannot see that difference, so you state which members belong together.
     the source. The partner mapping above therefore only works with `toTarget`.
 - A valid mapping can still be wrong. No tool notices when you write `RUSH: standard`.
 
-Rule: [M3.5](../spec/profiles/mapping.md#m3-presence-and-conversions)
+Rules: [M3.5](../spec/profiles/mapping.md#m3-presence-and-conversions), [M3.5b](../spec/profiles/mapping.md#m3-presence-and-conversions), [M3.5c](../spec/profiles/mapping.md#m3-presence-and-conversions), [M3.5d](../spec/profiles/mapping.md#m3-presence-and-conversions), [M3.5f](../spec/profiles/mapping.md#m3-presence-and-conversions)
 
 ## How do I rename a property?
 
@@ -194,7 +194,7 @@ once, for every place where an address occurs.
 - In the API document, the property has to be a `$ref` to a schema with a name. A mapping cannot point at a schema
   that is written inline.
 
-Rules: [M3.13](../spec/profiles/mapping.md#m3-presence-and-conversions), [M4.1](../spec/profiles/mapping.md#m4-nested-values-and-collections)
+Rules: [M3.13d](../spec/profiles/mapping.md#m3-presence-and-conversions), [M4.1](../spec/profiles/mapping.md#m4-nested-values-and-collections)
 
 ## How do I map a flat payload to a nested object?
 
@@ -316,7 +316,7 @@ Types fit together when their JSON is the same kind of value. These are the ones
 | `decimal` | `integer`, `string`, or `number` without `format: float` or `double` |
 | `list<T>`, `set<T>` | `array` whose items fit `T` |
 
-The full table is in [M3.13](../spec/profiles/mapping.md#m3-presence-and-conversions). Any other pair is rejected with `RIALTO-P052`, unless you convert it yourself. A
+The full table is in [M3.13f](../spec/profiles/mapping.md#m3-presence-and-conversions). Any other pair is rejected with `RIALTO-P052`, unless you convert it yourself. A
 `date-time` does not fit a `date`, for example: which day it is depends on the time zone. A converter of your own
 makes that choice:
 
@@ -335,7 +335,7 @@ mappings:
   never cut off or wrapped around.
 - A `number` with `format: double` does not fit a `decimal`, because a double cannot hold every decimal number.
 
-Rules: [M3.3](../spec/profiles/mapping.md#m3-presence-and-conversions), [M3.4](../spec/profiles/mapping.md#m3-presence-and-conversions), [M3.13](../spec/profiles/mapping.md#m3-presence-and-conversions)
+Rules: [M3.3](../spec/profiles/mapping.md#m3-presence-and-conversions), [M3.4](../spec/profiles/mapping.md#m3-presence-and-conversions), [M3.13](../spec/profiles/mapping.md#m3-presence-and-conversions), [M3.13b](../spec/profiles/mapping.md#m3-presence-and-conversions), [M3.13c](../spec/profiles/mapping.md#m3-presence-and-conversions), [M3.13f](../spec/profiles/mapping.md#m3-presence-and-conversions), [M3.13g](../spec/profiles/mapping.md#m3-presence-and-conversions)
 
 ## How do I use my own code?
 
@@ -430,7 +430,7 @@ All codes are in the [standard diagnostic codes](../spec/contract.md#standard-di
 
 - **A stored version as an ETag** (`version: stored`, [M2.9](../spec/profiles/mapping.md#m2-correspondence-and-coverage)): it needs the persistence profile, which is not
   published yet.
-- **Schemas composed with `allOf`, `anyOf` or `oneOf`**: [M2.8](../spec/profiles/mapping.md#m2-correspondence-and-coverage) and [M3.13](../spec/profiles/mapping.md#m3-presence-and-conversions) say what counts.
-- **Enum values in lists and maps**: `members` then relates the elements or the values ([M3.5](../spec/profiles/mapping.md#m3-presence-and-conversions)).
+- **Schemas composed with `allOf`, `anyOf` or `oneOf`**: [M2.8](../spec/profiles/mapping.md#m2-correspondence-and-coverage) and [M3.13d](../spec/profiles/mapping.md#m3-presence-and-conversions) say what counts.
+- **Enum values in lists and maps**: `members` then relates the elements or the values ([M3.5a](../spec/profiles/mapping.md#m3-presence-and-conversions)).
 - **What a generator has to do and document**: [M1](../spec/profiles/mapping.md#m1-selection) and
   [M5](../spec/profiles/mapping.md#m5-failures-and-output).

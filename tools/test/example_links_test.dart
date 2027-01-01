@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:rialto_spec_tools/check_spec.dart';
 import 'package:rialto_spec_tools/example_links.dart';
+import 'package:rialto_spec_tools/spec_repository.dart';
 import 'package:test/test.dart';
 
 import 'repository_copy.dart';
@@ -129,5 +130,15 @@ void main() {
       checkSpec(repository).errors,
       contains('spec/core.md: C2 has no Examples line (run tools/bin/example_links.dart)'),
     );
+  });
+
+  test('a code that names a part of a requirement is of the group of the requirement', () {
+    edit(repository, 'spec/contract.md', '| M3.5, M3.5b, ', '| M3.5b, ');
+    write(repository, 'examples/contracts/invalid/a-part.yaml', '# expect: RIALTO-P050\nrialto: "1.0.0"\n');
+
+    writeExampleLinks(repository);
+
+    expect(requirementsByCode(SpecRepository(repository))['RIALTO-P050'], containsAllInOrder(['M3.5b', 'M3.5c']));
+    expect(read('spec/profiles/mapping.md'), contains('`invalid/a-part.yaml`'));
   });
 }

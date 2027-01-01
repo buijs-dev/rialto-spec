@@ -1,9 +1,13 @@
 name: rialto_spec_tools
-description: The checks of the documents of the Rialto specification, and the script that writes their Examples lines.
+description: The checks of the documents of the Rialto specification, and the scripts that write their Examples lines and
+  the index of the explanations.
 publish_to: none
 
 environment:
   sdk: ^3.11.0
+
+dependencies:
+  yaml: ^3.1.0
 
 dev_dependencies:
   lints: ^5.0.0

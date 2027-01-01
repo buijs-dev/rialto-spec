@@ -1,0 +1,15 @@
+# expect: RIALTO-P052
+# A double cannot hold every decimal number.
+rialto: "1.0.0"
+info: {name: m3-13f, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/api.json, version: 1.0.0, status: current}
+types:
+  Invoice: {kind: value, properties: {amount: {type: 'decimal(10,2)'}}}
+mappings:
+  - source: api#/components/schemas/Invoice
+    target: Invoice
+    direction: toTarget
+    properties:
+      amount:
+        source: amount

@@ -21,6 +21,8 @@ const requirementDocuments = {
   'S': 'spec/profiles/auth.md',
 };
 
+final _codeRow = RegExp(r'^\| `(RIALTO-\w+)` \|.*\| ([^|]+) \|$');
+final _requirement = RegExp(requirementId);
 final _expectLine = RegExp(r'^# expect: (\S+)');
 
 /// The diagnostic codes an invalid test contract expects: one per `# expect:` line at its top, in order.
@@ -37,6 +39,25 @@ List<String> expectedCodes(String testContract) {
 
   return codes;
 }
+
+/// Per diagnostic code, the requirements the last column of its row in `spec/contract.md` names, in the order of the
+/// table.
+Map<String, List<String>> requirementsByCode(SpecRepository repository) {
+  final byCode = <String, List<String>>{};
+  for (final line in repository.file('spec/contract.md').readAsLinesSync()) {
+    final row = _codeRow.firstMatch(line);
+    if (row == null) {
+      continue;
+    }
+
+    byCode[row.group(1)!] = _requirement.allMatches(row.group(2)!).map((match) => match.group(0)!).toList();
+  }
+  return byCode;
+}
+
+/// The anchor of a [heading]: lower case, without punctuation, with a `-` for each space.
+String headingAnchor(String heading) =>
+    heading.trim().toLowerCase().replaceAll(RegExp(r'[^\w\- ]'), '').replaceAll(' ', '-');
 
 /// A checkout of the specification: where its documents and test contracts are.
 class SpecRepository {

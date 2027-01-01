@@ -1,0 +1,16 @@
+# Your own function finds the identity by the number.
+rialto: "1.0.0"
+info: {name: m3-13e, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/api.json, version: 1.0.0, status: current}
+types:
+  Warehouse: {kind: entity, identity: [id], properties: {id: {type: uuid}}}
+  Stock: {kind: value, properties: {warehouse: {type: Warehouse, relation: reference}}}
+mappings:
+  - source: api#/components/schemas/Stock
+    target: Stock
+    direction: toTarget
+    properties:
+      warehouse:
+        source: warehouse
+        converter: {toTarget: warehouseOfNumber}

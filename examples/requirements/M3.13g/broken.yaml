@@ -1,0 +1,14 @@
+# expect: RIALTO-P052
+# An instant has no offset to fill occurredAt with.
+rialto: "1.0.0"
+info: {name: m3-13g, version: 1.0.0}
+types:
+  Scan: {kind: value, properties: {occurredAt: {type: instant}}}
+  ScanReport: {kind: value, properties: {occurredAt: {type: offsetDateTime}}}
+mappings:
+  - source: Scan
+    target: ScanReport
+    direction: toTarget
+    properties:
+      occurredAt:
+        source: occurredAt

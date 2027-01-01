@@ -50,6 +50,42 @@ void main() {
       expect(errors(), contains(startsWith('spec/core.md: C1: expected sequential identifiers [C1.1, C1.2, C1.3')));
     });
 
+    test('the parts of a requirement follow it with a letter', () {
+      edit(repository, 'spec/core.md', '- **C1.2** ', '- **C1.1a** A part.\n- **C1.1b** A part.\n- **C1.2** ');
+
+      expect(errors(), isEmpty);
+    });
+
+    test('a part without its requirement', () {
+      edit(repository, 'spec/core.md', '- **C1.1** ', '- **C1.1a** ');
+
+      expect(errors(), contains(startsWith('spec/core.md: C1: expected sequential identifiers [C1.1, C1.2')));
+    });
+
+    test('a part of another requirement than the one before it', () {
+      edit(repository, 'spec/core.md', '- **C1.3** ', '- **C1.3a** A part.\n- **C1.3** ');
+
+      expect(errors(), contains(startsWith('spec/core.md: C1: expected sequential identifiers [C1.1, C1.2, C1.2a')));
+    });
+
+    test('a letter that is skipped', () {
+      edit(repository, 'spec/core.md', '- **C1.2** ', '- **C1.1a** A part.\n- **C1.1c** A part.\n- **C1.2** ');
+
+      expect(errors(), contains(startsWith('spec/core.md: C1: expected sequential identifiers [C1.1, C1.1a, C1.1b')));
+    });
+
+    test('a letter that is used twice', () {
+      edit(repository, 'spec/core.md', '- **C1.2** ', '- **C1.1a** A part.\n- **C1.1a** A part.\n- **C1.2** ');
+
+      expect(errors(), contains('spec/core.md: C1.1a: duplicate identifier'));
+    });
+
+    test('a lowercase key word in a part', () {
+      edit(repository, 'spec/core.md', '- **C1.2** ', '- **C1.1a** A tool must work.\n- **C1.2** ');
+
+      expect(errors(), ["spec/core.md: C1.1a: lowercase key word 'must'"]);
+    });
+
     test('a lowercase key word', () {
       edit(repository, 'spec/core.md', 'Cleanup MUST remove', 'Cleanup must remove');
 
@@ -135,6 +171,12 @@ void main() {
       expect(errors(), ['docs/notes.md: reference to unknown requirement C1.99']);
     });
 
+    test('a reference to a part that does not exist', () {
+      write(repository, 'docs/notes.md', '# Notes\n\nSee M3.5b and M3.5z.\n');
+
+      expect(errors(), ['docs/notes.md: reference to unknown requirement M3.5z']);
+    });
+
     test('a bare binding is reported with its line', () {
       write(repository, 'docs/terms.md', 'A binding.\n\nUI bindings.\n');
 
@@ -212,5 +254,11 @@ void main() {
 
       expect(errors(), ['spec/core.md: C2 has no Examples line (run tools/bin/example_links.dart)']);
     });
+  });
+
+  test('a mistake in an explanation is an error', () {
+    edit(repository, 'explain/mapping.yaml', 'audience: author', 'audience: reader');
+
+    expect(errors(), contains(startsWith("explain/mapping.yaml: M3.5 has the unknown audience 'reader'")));
   });
 }
