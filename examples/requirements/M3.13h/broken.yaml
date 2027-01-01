@@ -1,0 +1,14 @@
+# expect: RIALTO-P052
+# The schema of count asks for a string and an integer at once.
+rialto: "1.0.0"
+info: {name: m3-13h, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/api.json, version: 1.0.0, status: current}
+types:
+  Count: {kind: value, properties: {count: {type: int32}}}
+mappings:
+  - source: api#/components/schemas/CountContradiction
+    target: Count
+    direction: toTarget
+    properties:
+      count: {source: count}

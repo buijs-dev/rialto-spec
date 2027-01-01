@@ -1,0 +1,16 @@
+# Your own function turns the number into a member.
+rialto: "1.0.0"
+info: {name: m3-13b, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/api.json, version: 1.0.0, status: current}
+types:
+  Size: {kind: enum, members: [small, large]}
+  Parcel: {kind: value, properties: {size: {type: Size}}}
+mappings:
+  - source: api#/components/schemas/Parcel
+    target: Parcel
+    direction: toTarget
+    properties:
+      size:
+        source: size
+        converter: {toTarget: sizeOfNumber}

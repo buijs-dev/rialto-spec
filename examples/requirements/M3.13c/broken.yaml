@@ -1,0 +1,15 @@
+# expect: RIALTO-P052
+# The API sends one string, and tags is a list.
+rialto: "1.0.0"
+info: {name: m3-13c, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/api.json, version: 1.0.0, status: current}
+types:
+  Article: {kind: value, properties: {tags: {type: list<string>}}}
+mappings:
+  - source: api#/components/schemas/Article
+    target: Article
+    direction: toTarget
+    properties:
+      tags:
+        source: tags

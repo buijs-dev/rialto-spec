@@ -38,6 +38,10 @@ jobs:
         run: |
           dart run tools/bin/example_links.dart
           git diff --exit-code -- spec
+      - name: The index of the explanations is up to date
+        run: |
+          dart run tools/bin/explain_index.dart
+          git diff --exit-code -- explain
       - name: Tests, analysis and formatting of the tools
         working-directory: tools
         run: |

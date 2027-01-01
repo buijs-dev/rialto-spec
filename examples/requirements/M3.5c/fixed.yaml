@@ -1,0 +1,17 @@
+# Another carrier keeps its name, because Carrier is extensible.
+rialto: "1.0.0"
+info: {name: m3-5c, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/api.json, version: 1.0.0, status: current}
+types:
+  Carrier: {kind: enum, members: [postnl, dhl], extensible: true}
+  Delivery: {kind: value, properties: {carrier: {type: Carrier}}}
+mappings:
+  - source: api#/components/schemas/Delivery
+    target: Delivery
+    direction: toTarget
+    properties:
+      carrier:
+        source: carrier
+        members: {postnl: postnl, dhl: dhl}
+        unknown: keep

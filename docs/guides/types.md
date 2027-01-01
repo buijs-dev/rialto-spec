@@ -244,7 +244,7 @@ From the [rationale](../../spec/contract.md#rationale) of the specification:
 - **`localTime`, and no type for a time with an offset (K2.3).** The name says what `localDateTime` says: no offset.
   It also keeps the type apart from `format: time` of JSON Schema, RFC 3339 `full-time`, which always has an offset.
   In OpenAPI a `localTime` is a `string` with `format: time-local`, and a `localDateTime` one with
-  `format: date-time-local` (M3.13). A time with an offset and without a date names no point in time, because
+  `format: date-time-local` (M3.13f). A time with an offset and without a date names no point in time, because
   daylight saving time changes the offset of a zone: "09:00 in Amsterdam" is `+01:00` in winter and `+02:00` in
   summer. Few platforms have a type for it, and such a value is a `string`.
 - **Extensible enums (K2.7).** A client released before a new member was added must keep working. Preserving the

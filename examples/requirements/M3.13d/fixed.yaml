@@ -1,0 +1,19 @@
+# The schema of address has a name, and an entry of its own.
+rialto: "1.0.0"
+info: {name: m3-13d, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/api.json, version: 1.0.0, status: current}
+types:
+  Address: {kind: value, properties: {city: {type: string}}}
+  Customer: {kind: value, properties: {address: {type: Address}}}
+mappings:
+  - source: api#/components/schemas/Customer
+    target: Customer
+    direction: toTarget
+    properties:
+      address: {source: address}
+  - source: api#/components/schemas/Address
+    target: Address
+    direction: toTarget
+    properties:
+      city: {source: city}

@@ -22,6 +22,11 @@ comes with the profile of its slice: slice 1 brings domain and mapping.
 
 - The handbook explains the specification to contract authors, with examples. Its first chapter is
   [mapping](handbook/mapping.md).
+- A short explanation of a requirement, with how to solve an error about it: [`explain/`](explain/mapping.yaml), and the
+  index [`explain-index.json`](explain/explain-index.json) for tools. The first ones explain enum values (M3.5) and the
+  types that correspond (M3.13). Each has a pair of contracts below `examples/requirements/`, one with the error and one
+  without.
+- M3.5 and M3.13 have parts with a number of their own, such as M3.5b and M3.13f, so that an error names the exact rule.
 - The [overview](spec/overview.md), [core](spec/core.md) and the [contract format](spec/contract.md). Core defines the
   terms and the rules every generator follows (C1–C8).
 - Every requirement has a stable id, such as `K1.2`, so tools, tests and findings can cite it. Requirements use MUST,

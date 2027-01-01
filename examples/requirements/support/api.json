@@ -1,0 +1,66 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "requirements", "version": "1.0.0"},
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Order": {
+        "type": "object",
+        "required": ["priority"],
+        "properties": {"priority": {"type": "string", "enum": ["NORMAL", "RUSH", "LEGACY"]}}
+      },
+      "Delivery": {
+        "type": "object",
+        "required": ["carrier"],
+        "properties": {"carrier": {"type": "string"}}
+      },
+      "Parcel": {
+        "type": "object",
+        "required": ["size"],
+        "properties": {"size": {"type": "integer", "format": "int32"}}
+      },
+      "Article": {
+        "type": "object",
+        "required": ["tags"],
+        "properties": {"tags": {"type": "string"}}
+      },
+      "Address": {
+        "type": "object",
+        "required": ["city"],
+        "properties": {"city": {"type": "string"}}
+      },
+      "CustomerInline": {
+        "type": "object",
+        "required": ["address"],
+        "properties": {
+          "address": {"type": "object", "required": ["city"], "properties": {"city": {"type": "string"}}}
+        }
+      },
+      "Customer": {
+        "type": "object",
+        "required": ["address"],
+        "properties": {"address": {"$ref": "#/components/schemas/Address"}}
+      },
+      "Stock": {
+        "type": "object",
+        "required": ["warehouse"],
+        "properties": {"warehouse": {"type": "integer", "format": "int32"}}
+      },
+      "Invoice": {
+        "type": "object",
+        "required": ["amount"],
+        "properties": {"amount": {"type": "number", "format": "double"}}
+      },
+      "CountContradiction": {
+        "type": "object",
+        "required": ["count"],
+        "properties": {"count": {"allOf": [{"type": "string"}, {"type": "integer"}]}}
+      },
+      "Count": {
+        "type": "object",
+        "required": ["count"],
+        "properties": {"count": {"type": "integer", "format": "int32"}}
+      }
+    }
+  }
+}

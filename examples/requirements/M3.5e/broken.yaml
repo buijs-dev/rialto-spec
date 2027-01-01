@@ -1,0 +1,16 @@
+# expect: RIALTO-P050
+# Both sides are plain strings, so fallback does nothing.
+rialto: "1.0.0"
+info: {name: m3-5e, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/api.json, version: 1.0.0, status: current}
+types:
+  Delivery: {kind: value, properties: {carrier: {type: string}}}
+mappings:
+  - source: api#/components/schemas/Delivery
+    target: Delivery
+    direction: toTarget
+    properties:
+      carrier:
+        source: carrier
+        fallback: postnl

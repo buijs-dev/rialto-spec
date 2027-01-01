@@ -1,0 +1,16 @@
+# Each name is a member of its side.
+rialto: "1.0.0"
+info: {name: m3-5d, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/api.json, version: 1.0.0, status: current}
+types:
+  Priority: {kind: enum, members: [standard, express]}
+  Order: {kind: value, properties: {priority: {type: Priority}}}
+mappings:
+  - source: api#/components/schemas/Order
+    target: Order
+    direction: toTarget
+    properties:
+      priority:
+        source: priority
+        members: {NORMAL: standard, RUSH: express, LEGACY: standard}

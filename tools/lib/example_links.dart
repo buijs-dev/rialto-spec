@@ -63,8 +63,7 @@ const exemptGroups = {'C7': 'none: these requirements apply to the specification
 
 final _examplesLine = RegExp(r'\n\nExamples: [^\n]*');
 final _scenarioRow = RegExp(r'^\| (S\d\d) ');
-final _codeRow = RegExp(r'^\| `(RIALTO-\w+)` \|.*\| ([^|]+) \|$');
-final _requirement = RegExp(r'[ACKDELMPQRSUV]\d+\.\d+');
+final _requirement = RegExp(requirementId);
 
 /// What follows `Examples: ` for [group], or null when the group gets no line.
 String? _examples(String group, Set<String> scenarios, Set<String> testContracts, String up) {
@@ -113,7 +112,7 @@ Map<String, Set<String>> _testContractsByGroup(SpecRepository repository) {
   final byGroup = <String, Set<String>>{};
   void add(String group, String testContract) => byGroup.putIfAbsent(group, () => {}).add(testContract);
 
-  final requirementsOfCode = _requirementsByCode(repository);
+  final requirementsOfCode = requirementsByCode(repository);
   for (final testContract in repository.invalidTestContracts) {
     // A test contract without `# expect:` has no group; check_spec reports it.
     for (final code in expectedCodes(testContract.readAsStringSync())) {
@@ -137,20 +136,6 @@ Map<String, Set<String>> _testContractsByGroup(SpecRepository repository) {
   });
 
   return byGroup;
-}
-
-/// Per diagnostic code, the requirements the last column of its row in `spec/contract.md` names.
-Map<String, List<String>> _requirementsByCode(SpecRepository repository) {
-  final byCode = <String, List<String>>{};
-  for (final line in repository.file('spec/contract.md').readAsLinesSync()) {
-    final row = _codeRow.firstMatch(line);
-    if (row == null) {
-      continue;
-    }
-
-    byCode[row.group(1)!] = _requirement.allMatches(row.group(2)!).map((match) => match.group(0)!).toList();
-  }
-  return byCode;
 }
 
 /// The group of a requirement: `K5` of `K5.2`.

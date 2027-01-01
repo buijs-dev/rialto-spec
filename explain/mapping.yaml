@@ -1,0 +1,87 @@
+# The short explanation of each requirement of the mapping profile (spec/profiles/mapping.md). CONTRIBUTING.md describes
+# the keys. After a change, run: dart run tools/bin/explain_index.dart
+M3.5:
+  title: Enum values correspond only as declared
+  audience: author
+  inShort: You state in `members` which values belong together. Equal names do not count, and neither does the order.
+M3.5a:
+  title: Where the rules for enum values apply
+  audience: reference
+  inShort: >-
+    The rules hold for the property itself, for the elements of a list or set, and for the values of a map. A side is
+    closed when all its values are known, such as an enum. It is open when other values can come, such as a plain string.
+M3.5b:
+  title: Values from a closed side
+  audience: author
+  inShort: Every value that can come in needs a counterpart.
+  fix: >-
+    Add the value to `members`, or add a `fallback` for the rest. A `fallback` of a `both` mapping only works toward the
+    target.
+M3.5c:
+  title: Values from an open side
+  audience: author
+  inShort: Other values than those in `members` can come in, so you declare what they become.
+  fix: >-
+    Add a `fallback`. When the output is open too, `unknown: keep` keeps the value as it is.
+M3.5d:
+  title: Names that a side does not have
+  audience: author
+  inShort: Each name in `members` and `fallback` is a value of its side.
+  fix: Correct the name. The left side of `members` has the values of the source, the right side those of the target.
+M3.5e:
+  title: Enum keys on a property that is no enum
+  audience: reference
+  inShort: Without an enum on either side, `members`, `fallback` and `unknown` would do nothing.
+  fix: Remove the key. To change the value, use a `converter`.
+M3.5f:
+  title: Enum values in both directions
+  audience: author
+  inShort: >-
+    The values also travel back, so two values cannot share a counterpart, and the target cannot have values that the
+    source does not know.
+  fix: Give each value a counterpart of its own, or map in one direction only.
+M3.13:
+  title: Values correspond by their JSON form
+  audience: author
+  inShort: Two properties can be mapped when their JSON is the same kind of value.
+M3.13a:
+  title: Which pairs are compared
+  audience: reference
+  inShort: >-
+    The values are compared where a key and its `source` path end. A property that your own code maps, with `custom` or a
+    `converter`, is not compared.
+M3.13b:
+  title: An enum and another type
+  audience: author
+  inShort: An enum is text in JSON. It fits another enum, a string or `json`, and no number or boolean.
+  fix: Map it from a string, or convert it with a `converter`.
+M3.13c:
+  title: Lists, sets and maps
+  audience: author
+  inShort: A list or set fits an array, and a map fits an object. Their elements or values fit each other too.
+  fix: Map it from a collection whose elements fit, or convert it with a `converter`.
+M3.13d:
+  title: Nested objects
+  audience: author
+  inShort: A nested object is mapped by an entry of its own, which finds the schema by its name.
+  fix: Give the schema a name under `components/schemas`, point at it with `$ref`, and map it with your type.
+M3.13e:
+  title: References to an entity
+  audience: reference
+  inShort: A reference is sent as the identity of the entity, or as the whole entity.
+  fix: Map it from a property with the type of the identity, or convert it with a `converter`.
+M3.13f:
+  title: Scalars and schemas
+  audience: author
+  inShort: A table gives the schemas that each scalar fits. Another pair would lose information or has another meaning.
+  fix: Change one of the two types, or convert the value with a `converter`.
+M3.13g:
+  title: Two types of the contract, or two schemas
+  audience: reference
+  inShort: Two scalars of the contract fit when they are the same. Two schemas fit when their type and format agree.
+  fix: Give both sides the same type, or convert the value with a `converter`.
+M3.13h:
+  title: A schema that no value fits
+  audience: reference
+  inShort: A schema whose types contradict each other admits no value, so nothing can be mapped from or to it.
+  fix: Correct the schema, or map another property.

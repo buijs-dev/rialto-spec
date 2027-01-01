@@ -145,15 +145,16 @@ Examples: scenarios S02, S03, S11, S13, S27, S28, S34, S39 of the [Shipment exam
 - **M3.2** Partial mapping MUST preserve absent, present-null and present-value. Present-null stays null toward a nullable target and fails toward a non-nullable one (M3.4). It MUST NOT become absent, empty or a business default.
 - **M3.3** A conversion that is impossible, or loses information, MUST be rejected before execution: a pair that does not correspond by M3.13 (`RIALTO-P052`), and a null that the schemas admit toward a property that does not admit it (M3.12). What remains, such as a malformed string or a number out of range, is guarded at execution (M3.4).
 - **M3.4** A guarded conversion MUST fail when the input is malformed, out of range, or null for a non-nullable target, in every mapping, also a partial one. It MUST NOT truncate, wrap around or substitute a default or an empty collection. Toward the contract, a null for a non-nullable target fails as `validation`, with the field error at the property and code `required` (E2.3).
-- **M3.5** An enum property mapped without `converter` or `custom` relates members only as its `members` declare. Equal names never make two members correspond. Ordinal position MUST NOT be used. A tool MUST reject an enum mapping that breaks the rules below, or whose `members` name a member that a side does not have (`RIALTO-P050`).
-  - The rules apply to the property where a key or a `source` path ends, also through a path (M2.10).
-  - In a list or set, the rules apply to the elements, and in a map to the values: the `members` of the entry relate those. In a schema, these are its `items` and its `additionalProperties`. The rules do not apply to the keys of a map.
+- **M3.5** An enum property mapped without `converter` or `custom` relates members only as its `members` declare. Equal names never make two members correspond. Ordinal position MUST NOT be used. A tool MUST reject an enum mapping that breaks one of the requirements M3.5b to M3.5f (`RIALTO-P050`).
+- **M3.5a** These requirements apply to the property where a key or a `source` path ends, also through a path (M2.10).
+  - In a list or set, they apply to the elements, and in a map to the values: the `members` of the entry relate those. In a schema, these are its `items` and its `additionalProperties`. They do not apply to the keys of a map.
   - In a mapping of a union variant, the discriminator is no enum property: its value is the constant of the variant, also when the variant declares it (K2.8, M2.8).
   - A side is closed when it is a closed enum or a `string` schema with `enum`. It is open when it is an extensible enum, a contract `string` or a value object with `wraps: string`, or a `string` schema without `enum`. The members of a schema that several schemas apply to (M2.8) are the values that each `enum` among them lists.
-  - A closed input MUST list each member in `members`, or cover the rest with `fallback`.
-  - An open input MUST declare what other values become: `fallback: <member>`, or `unknown: keep` when the output is open too. `unknown: keep` keeps the value as it is.
-  - `members`, `fallback` and `unknown` relate enum values only, so a tool MUST reject them on a pair of which neither side is an enum or a `string` schema with `enum`, in the property itself, its elements or its map values.
-  - In a `both` mapping, `members` MUST be one-to-one, `fallback` applies toward the target only, and a closed source MUST NOT have an open target.
+- **M3.5b** A closed input MUST list each member in `members`, or cover the rest with `fallback`.
+- **M3.5c** An open input MUST declare what other values become: `fallback: <member>`, or `unknown: keep` when the output is open too. `unknown: keep` keeps the value as it is.
+- **M3.5d** `members` and `fallback` MUST NOT name a member that a side does not have.
+- **M3.5e** `members`, `fallback` and `unknown` relate enum values only, so a tool MUST reject them on a pair of which neither side is an enum or a `string` schema with `enum`, in the property itself, its elements or its map values.
+- **M3.5f** In a `both` mapping, `members` MUST be one-to-one, `fallback` applies toward the target only, and a closed source MUST NOT have an open target.
 - **M3.6** When an authored value-object invariant rejects a value, the mapping MUST fail instead of producing a value.
 - **M3.7** A generator MUST document how an external converter name resolves to a callable, and the accepted callable shapes.
 - **M3.8** An external converter MUST resolve to a callable with the declared direction and scope. An incompatible or ambiguous converter MUST be rejected by the generator or the compiler.
@@ -171,37 +172,48 @@ Examples: scenarios S02, S03, S11, S13, S27, S28, S34, S39 of the [Shipment exam
 - **M3.11** `presence: <property>` sets a boolean flag from what the input held, such as `scoreSet: {presence: score}`. The flag is true when `<property>` was present in the input, with a value or null, and false when it was absent (C3.1). The entry MUST declare `toTarget` or `both`. The key MUST be a non-nullable `boolean` property of the target, and `<property>` a property of the source. The source MUST keep presence, so it is an external schema or a partial shape (D4.5). The entry declares nothing else. It covers the flag toward the target (M2.8) and produces nothing toward the source (`RIALTO-P039`).
 
 - **M3.12** A tool that validates a contract MUST reject an entry that, in a direction it declares (M2.8), fills a property of the output that does not admit null from a property of the input that does (`RIALTO-P051`). The output then promises a value that the input does not, so the contract is wrong, not the call.
-  - The pairs are those of M3.5: where a key and its `source` path end, also through a path key. A discriminator of a variant is a constant (M3.10), and is no pair.
+  - The pairs are those of M3.5a: where a key and its `source` path end, also through a path key. A discriminator of a variant is a constant (M3.10), and is no pair.
   - A property of the input admits null when an external schema admits it (M2.8), or when a contract property declares `nullable`, the property itself or one on its path. So does a path that goes on through a list or set whose elements can be null, such as `stops.city` where `stops` is a `list<Stop?>`.
   - A property of the output does not admit null when a contract property declares no `nullable`, also in a partial shape, where it can be absent but not null (M3.2). A property of an external schema does not admit null when the schema does not admit it and lists the property in `required`: an optional one can leave a null out.
   - An entry with `custom: true`, `presence`, `version: stored` or a `source` per form (L1.7) is no pair. Nor is one with a `converter` for the direction that declares `nulls: pass`: the converter decides what null becomes, and its result is checked at execution (M3.9).
 
-- **M3.13** A tool that validates a contract MUST reject an entry that, in a direction it declares (M2.8), maps a pair whose values do not correspond (`RIALTO-P052`). Values correspond by their JSON form: a contract property has the form of its type ([types](../contract.md#types)), a property of an external schema the `type` and `format` that apply to it (M2.8).
-  - The pairs, and the entries that are no pair, are those of M3.12. The members of an enum are checked by M3.5 too, and a discriminator of a variant is a constant (M3.10).
-  - An enum corresponds to an enum, a string form (a `string`, or a schema of type `string`) or `json`; a schema with `enum` and a type other than `string` has the form of that type. A schema of type `string` with `enum` is an enum, whatever its `format`, also as the elements of an array or the values of a map: its members say which values correspond (M3.5).
-  - A list or set corresponds to an `array` whose items correspond to its elements, and a map to an `object` with `additionalProperties` that correspond to its values. A value object, entity, projection or union corresponds to an `object`, or to a schema composed of objects, only through a mapping of its own (M4.1), which checks its properties: the schema of the property, or of its elements or values, MUST be a `$ref` to a schema that an entry maps with the type in each direction the pair goes. The `$ref` may also be the one schema of the form of a nullable reference (M2.8), or the only schema of an `allOf`, as OpenAPI 3.0 writes a reference with `nullable` next to it. A declaration of the property that only annotates it, with nothing but `title`, `description`, `default`, `example`, `examples`, `deprecated`, `readOnly`, `writeOnly`, `$comment`, `externalDocs`, `xml` or `x-` extensions, such as one in an `allOf` that describes a property it inherits, does not count. A shape property sent `as: command` maps so with the shape it names. An inline schema cannot have a mapping of its own (K1.13). Likewise, two different such types of the contract map through a mapping of their own, and so do two schemas of which one has `properties`, also as the elements of two arrays or the values of two maps: each is a `$ref` to a schema that an entry maps with the other. The same type, or the same schema, passes as it is. A value object with `wraps` has the form of its scalar. A property with `relation: reference` has the form of the identity of the entity it names, or of that entity itself, which then maps through a mapping of its own like any entity. A shape property sent `as: identity` has the form of the identity only, one sent `as: command` is an object, and one sent as either has both forms (L1.7). An identity of more than one property is an object, which an entry maps only through a mapping of its own with the entity, as it maps the entity itself (M4.1): a reference to such an entity, also one sent `as: identity`, has the form of the entity. That mapping fills the entity, so the schema holds what the entity requires; to send only the key, a `converter` or `custom: true` maps it. An identity of one property that is a value object without `wraps` maps through a mapping of its own with that value object. `json` corresponds to any schema. A scalar never corresponds to an `array` or `object`, nor a collection or named type to a scalar.
-  - A scalar corresponds to the schemas in the table below. Toward the side that holds less, a value that it cannot hold fails at execution (M3.4): out of range, not a whole number, too many digits for a `decimal(p,s)` (K2.2), or text that is not of the form.
+- **M3.13** A tool that validates a contract MUST reject an entry that, in a direction it declares (M2.8), maps a pair whose values do not correspond (`RIALTO-P052`). Values correspond by their JSON form: a contract property has the form of its type ([types](../contract.md#types)), a property of an external schema the `type` and `format` that apply to it (M2.8). The requirements M3.13b to M3.13h give the forms that correspond. `json` corresponds to any schema, except as M3.13h states. A scalar never corresponds to an `array` or `object`, nor a collection or named type to a scalar.
+- **M3.13a** The pairs, and the entries that are no pair, are those of M3.12. The members of an enum are checked by M3.5 too, and a discriminator of a variant is a constant (M3.10).
+- **M3.13b** An enum corresponds to an enum, a string form (a `string`, or a schema of type `string`) or `json`; a schema with `enum` and a type other than `string` has the form of that type. A schema of type `string` with `enum` is an enum, whatever its `format`, also as the elements of an array or the values of a map: its members say which values correspond (M3.5).
+- **M3.13c** A list or set corresponds to an `array` whose items correspond to its elements, and a map to an `object` with `additionalProperties` that correspond to its values.
+- **M3.13d** A value object, entity, projection or union corresponds to an `object`, or to a schema composed of objects, only through a mapping of its own (M4.1), which checks its properties: the schema of the property, or of its elements or values, MUST be a `$ref` to a schema that an entry maps with the type in each direction the pair goes.
+  - The `$ref` may also be the one schema of the form of a nullable reference (M2.8), or the only schema of an `allOf`, as OpenAPI 3.0 writes a reference with `nullable` next to it.
+  - A declaration of the property that only annotates it, with nothing but `title`, `description`, `default`, `example`, `examples`, `deprecated`, `readOnly`, `writeOnly`, `$comment`, `externalDocs`, `xml` or `x-` extensions, such as one in an `allOf` that describes a property it inherits, does not count.
+  - A shape property sent `as: command` maps so with the shape it names.
+  - An inline schema cannot have a mapping of its own (K1.13).
+  - Likewise, two different such types of the contract map through a mapping of their own, and so do two schemas of which one has `properties`, also as the elements of two arrays or the values of two maps: each is a `$ref` to a schema that an entry maps with the other.
+  - The same type, or the same schema, passes as it is.
+- **M3.13e** A property with `relation: reference` has the form of the identity of the entity it names, or of that entity itself, which then maps through a mapping of its own like any entity (M3.13d).
+  - A shape property sent `as: identity` has the form of the identity only, one sent `as: command` is an object, and one sent as either has both forms (L1.7).
+  - An identity of more than one property is an object, which an entry maps only through a mapping of its own with the entity, as it maps the entity itself (M4.1): a reference to such an entity, also one sent `as: identity`, has the form of the entity. That mapping fills the entity, so the schema holds what the entity requires; to send only the key, a `converter` or `custom: true` maps it.
+  - An identity of one property that is a value object without `wraps` maps through a mapping of its own with that value object.
+- **M3.13f** A scalar corresponds to the schemas in the table below. A value object with `wraps` has the form of its scalar. Toward the side that holds less, a value that it cannot hold fails at execution (M3.4): out of range, not a whole number, too many digits for a `decimal(p,s)` (K2.2), or text that is not of the form.
 
-    | Contract scalar | Corresponds to a schema of type |
-    |---|---|
-    | `boolean` | `boolean` |
-    | `int32` | `integer`, `number` without `format: float` |
-    | `int64` | `integer`, `number` without `format: float` or `double`, `string` where OpenAPI sends it as one |
-    | `decimal`, `decimal(p,s)` | `integer`, `number` without `format: float` or `double`, `string` |
-    | `float64` | `integer`, `number` without `format: float` |
-    | `string` | `string`, with any `format`, also one the table does not name, such as `uri` or `email` |
-    | `uuid` | `string` with `format: uuid` or without a format |
-    | `date` | `string` with `format: date` or without a format |
-    | `localTime` | `string` with `format: time-local` or without a format |
-    | `localDateTime` | `string` with `format: date-time-local` or without a format |
-    | `instant`, `offsetDateTime` | `string` with `format: date-time` or without a format |
-    | `zonedDateTime` | `string` without a format |
-    | `duration`, `period` | `string` with `format: duration` or without a format |
-    | `bytes` | `string` with `format: byte` or without a format |
-    | `binary` | `string` with `format: binary` or without a format |
+  | Contract scalar | Corresponds to a schema of type |
+  |---|---|
+  | `boolean` | `boolean` |
+  | `int32` | `integer`, `number` without `format: float` |
+  | `int64` | `integer`, `number` without `format: float` or `double`, `string` where OpenAPI sends it as one |
+  | `decimal`, `decimal(p,s)` | `integer`, `number` without `format: float` or `double`, `string` |
+  | `float64` | `integer`, `number` without `format: float` |
+  | `string` | `string`, with any `format`, also one the table does not name, such as `uri` or `email` |
+  | `uuid` | `string` with `format: uuid` or without a format |
+  | `date` | `string` with `format: date` or without a format |
+  | `localTime` | `string` with `format: time-local` or without a format |
+  | `localDateTime` | `string` with `format: date-time-local` or without a format |
+  | `instant`, `offsetDateTime` | `string` with `format: date-time` or without a format |
+  | `zonedDateTime` | `string` without a format |
+  | `duration`, `period` | `string` with `format: duration` or without a format |
+  | `bytes` | `string` with `format: byte` or without a format |
+  | `binary` | `string` with `format: binary` or without a format |
 
-  - Two contract scalars correspond when they are the same, or `int32` and `int64`. Another pair, such as `instant` and `offsetDateTime`, needs a `converter` (K2.3). Two external schemas correspond when their types are equal, or `integer` and `number`, and two `string` formats when they are equal or one has none: `uri` and `email` do not correspond. A scalar other than `string` corresponds to no `format` but its own: a `uuid` and a `string` with `format: email` do not correspond, because no value is both.
-  - A schema whose types admit no value but null, such as `type: 'null'` or an `allOf` of a `string` and an `integer` schema, corresponds to any value when it admits null: only null fits it, which M3.12 checks. Null needs no mapping of its own, whatever type the other side has. When it does not admit null, no value fits it, and it corresponds to none, not even to `json`.
+- **M3.13g** Two contract scalars correspond when they are the same, or `int32` and `int64`. Another pair, such as `instant` and `offsetDateTime`, needs a `converter` (K2.3). Two external schemas correspond when their types are equal, or `integer` and `number`, and two `string` formats when they are equal or one has none: `uri` and `email` do not correspond. A scalar other than `string` corresponds to no `format` but its own: a `uuid` and a `string` with `format: email` do not correspond, because no value is both.
+- **M3.13h** A schema whose types admit no value but null, such as `type: 'null'` or an `allOf` of a `string` and an `integer` schema, corresponds to any value when it admits null: only null fits it, which M3.12 checks. Null needs no mapping of its own, whatever type the other side has. When it does not admit null, no value fits it, and it corresponds to none, not even to `json`.
 
 ### M4. Nested values and collections
 

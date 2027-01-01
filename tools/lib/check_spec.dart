@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'explain.dart';
 import 'spec_repository.dart';
 
 /// What the checks found: every error, and how many requirements the specification has.
@@ -15,7 +16,8 @@ class SpecReport {
 
 /// Checks the documents of the specification below [root] for consistency:
 ///
-/// 1. Requirements: identifiers are unique, use the prefix of their document and count up per group.
+/// 1. Requirements: identifiers are unique, use the prefix of their document and count up per group. The parts of a
+///    requirement follow it with a letter, from `a` on.
 /// 2. Key words: no lowercase or mixed-case BCP 14 key words inside requirements.
 /// 3. Diagnostic codes: the table of standard codes has well-formed, unique codes, and every invalid test
 ///    contract expects one of them.
@@ -24,6 +26,8 @@ class SpecReport {
 ///    projects in the specification.
 /// 6. Links: every relative link and anchor resolves.
 /// 7. Learning by example: every requirement group has an `Examples:` line (`bin/example_links.dart` writes it).
+/// 8. Explanations: the files below `explain/` and the pairs below `examples/requirements/` are complete and fit the
+///    requirements and the codes ([Explanations.read]).
 ///
 /// The specification is built in slices: each check covers the documents that exist. A reference to a
 /// requirement of a document that does not exist yet is accepted; one to a missing requirement of an existing
@@ -36,12 +40,15 @@ SpecReport checkSpec(Directory root) {
     ..requirementsAndKeyWords()
     ..diagnosticCodes()
     ..markdown()
-    ..examplesLines();
+    ..examplesLines()
+    ..explanations();
   return SpecReport(checks.errors, checks.requirements.length);
 }
 
 final _requirementLine = RegExp(r'^- \*\*(' + requirementId + r')\*\* (.*)$', multiLine: true);
 final _requirementReference = RegExp(r'(?<![\w.#-])(' + requirementId + r')(?![\w])');
+final _partLetter = RegExp(r'[a-z]$');
+final _letterA = 'a'.codeUnitAt(0);
 final _lowercaseKeyWord = RegExp(r'\b(must|shall|should|may)\b');
 final _mixedCaseKeyWord = RegExp(r'\b((?:MUST|SHALL|SHOULD) not)\b');
 final _diagnosticCode = RegExp(r'^RIALTO-[KSP]\d{3}$');
@@ -93,12 +100,32 @@ class _SpecChecks {
       }
 
       identifiersByGroup.forEach((group, identifiers) {
-        final expected = [for (var number = 1; number <= identifiers.length; number++) '$group.$number'];
+        final expected = _sequence(group, identifiers);
         if (identifiers.join(' ') != expected.join(' ')) {
           _error(document, '$group: expected sequential identifiers $expected, got $identifiers');
         }
       });
     });
+  }
+
+  /// The identifiers that [group] would have if [identifiers] counted up: each has the next number, or the next letter
+  /// when it is a part of the requirement before it.
+  List<String> _sequence(String group, List<String> identifiers) {
+    final expected = <String>[];
+    var number = 0;
+    var parts = 0;
+    for (final identifier in identifiers) {
+      final isPart = number > 0 && _partLetter.hasMatch(identifier);
+      if (isPart) {
+        parts++;
+        expected.add('$group.$number${String.fromCharCode(_letterA + parts - 1)}');
+      } else {
+        number++;
+        parts = 0;
+        expected.add('$group.$number');
+      }
+    }
+    return expected;
   }
 
   void _keyWords(File document, String identifier, String body) {
@@ -220,6 +247,12 @@ class _SpecChecks {
       }
     });
   }
+
+  // 8. Explanations ------------------------------------------------------------------------------------------------
+
+  void explanations() {
+    errors.addAll(Explanations.read(repository).errors);
+  }
 }
 
 /// [text] without fenced and inline code, so the rules for prose ignore code samples.
@@ -252,7 +285,4 @@ List<String> _cells(String row) {
 
 /// The anchors of the headings of a Markdown [file], as a link names them.
 Set<String> _anchors(File file) =>
-    _heading.allMatches(file.readAsStringSync()).map((match) => _slug(match.group(1)!)).toSet();
-
-/// The anchor of a [heading]: lower case, without punctuation, with a `-` for each space.
-String _slug(String heading) => heading.trim().toLowerCase().replaceAll(RegExp(r'[^\w\- ]'), '').replaceAll(' ', '-');
+    _heading.allMatches(file.readAsStringSync()).map((match) => headingAnchor(match.group(1)!)).toSet();
