@@ -103,9 +103,23 @@ shipment than you asked for.
 - A parameter is also a condition. `/shipments/{shipmentId}/scans/{scanId}` with the scan of another shipment gives
   not found.
 - Headers and cookies do not belong here. Keys such as `precondition` and `idempotency` name the headers they use.
-- The parameters for filtering and paging are under `list.wire`, and you do not repeat them.
+- The parameters for filtering and paging are under `list.wire`, and you do not repeat them. `{limit: size}` looks like a
+  filter on the size, but `limit` is the length of the page, so it is an error.
+- A parameter can be an object, such as `?area[city]=Utrecht&area[radius]=10`. Name its schema under
+  `components/schemas`, and add a mapping from that schema toward your type:
 
-Rules: [R1.5](../spec/profiles/rest.md#r1-sources-and-identity), [R1.5b](../spec/profiles/rest.md#r1-sources-and-identity), [R1.5c](../spec/profiles/rest.md#r1-sources-and-identity), [R1.5d](../spec/profiles/rest.md#r1-sources-and-identity), [R1.5e](../spec/profiles/rest.md#r1-sources-and-identity), [R1.5f](../spec/profiles/rest.md#r1-sources-and-identity)
+  ```yaml
+  mappings:
+    - source: api#/components/schemas/AreaFilter
+      target: Area
+      direction: toTarget
+      properties: {city: {source: city}, radiusKm: {source: radius}}
+  ```
+
+  Without it, nothing says that `radius` is your `radiusKm`. Does a client fill the parameter from `Area` too? Then use
+  `direction: both`.
+
+Rules: [R1.5](../spec/profiles/rest.md#r1-sources-and-identity), [R1.5b](../spec/profiles/rest.md#r1-sources-and-identity), [R1.5c](../spec/profiles/rest.md#r1-sources-and-identity), [R1.5d](../spec/profiles/rest.md#r1-sources-and-identity), [R1.5e](../spec/profiles/rest.md#r1-sources-and-identity), [R1.5f](../spec/profiles/rest.md#r1-sources-and-identity), [R1.5h](../spec/profiles/rest.md#r1-sources-and-identity)
 
 ## How do I return a plain list?
 
@@ -138,7 +152,7 @@ Rules: [R2.7](../spec/profiles/rest.md#r2-schemas-and-wire-representation), [R2.
 
 | Code | What is wrong | Read |
 |---|---|---|
-| `RIALTO-P015` | A parameter has no property, or not one that fits | [parameters](#what-do-i-do-with-the-parameters) |
+| `RIALTO-P015` | A parameter has no property, or not one that fits. Or a parameter of `list.wire` is in `parameters` too | [parameters](#what-do-i-do-with-the-parameters) |
 | `RIALTO-P033` | A plain list has no maximum or one above that of the API, has pages too, or is not what the API returns. Or an operation without a plain list has `maxItems` | [plain lists](#how-do-i-return-a-plain-list) |
 | `RIALTO-S002` | `rest` points at nothing in the OpenAPI document | [connect an operation](#how-do-i-connect-an-operation-to-the-api) |
 

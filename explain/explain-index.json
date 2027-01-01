@@ -21,7 +21,7 @@
     "R1.5a": {
       "title": "Which parameters this is about",
       "audience": "reference",
-      "inShort": "The rules hold for path and query parameters, also those on the path item. They do not hold for headers, cookies and the parameters that `list.wire` already names.",
+      "inShort": "The rules hold for path and query parameters, also those on the path item. They do not hold for headers, cookies and the query parameters that `list.wire` already names.",
       "codes": [],
       "capabilities": [],
       "specification": "spec/profiles/rest.md#r1-sources-and-identity",
@@ -114,8 +114,8 @@
     "R1.5f": {
       "title": "The types of a parameter and its property",
       "audience": "author",
-      "inShort": "The parameter and the property hold the same kind of value, such as a `uuid` on both sides.",
-      "fix": "Map the parameter to another property, or correct the type on one side.",
+      "inShort": "The parameter and the property hold the same kind of value, such as a `uuid` on both sides. An object has a mapping from its schema toward the type in your contract.",
+      "fix": "Map the parameter to another property, or correct the type on one side. For an object, add an entry to `mappings` from the schema under `components/schemas` toward the type.",
       "codes": [
         "RIALTO-P015"
       ],
@@ -140,6 +140,27 @@
       "capabilities": [],
       "specification": "spec/profiles/rest.md#r1-sources-and-identity",
       "handbook": []
+    },
+    "R1.5h": {
+      "title": "A parameter of the page",
+      "audience": "author",
+      "inShort": "The query parameters under `list.wire` are for filtering and paging, so they do not belong to a property.",
+      "fix": "Remove the parameter from `parameters`. It is already under `list.wire`.",
+      "codes": [
+        "RIALTO-P015"
+      ],
+      "capabilities": [],
+      "specification": "spec/profiles/rest.md#r1-sources-and-identity",
+      "handbook": [
+        {
+          "title": "What do I do with the parameters?",
+          "link": "handbook/rest.md#what-do-i-do-with-the-parameters"
+        }
+      ],
+      "pair": {
+        "broken": "examples/requirements/R1.5h/broken.yaml",
+        "fixed": "examples/requirements/R1.5h/fixed.yaml"
+      }
     },
     "R2.7": {
       "title": "Returning a plain list",
@@ -561,7 +582,8 @@
         "R1.5c",
         "R1.5d",
         "R1.5e",
-        "R1.5f"
+        "R1.5f",
+        "R1.5h"
       ]
     },
     "RIALTO-P033": {

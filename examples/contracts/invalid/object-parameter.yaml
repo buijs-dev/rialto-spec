@@ -1,0 +1,23 @@
+# expect: RIALTO-P015
+# capabilities: domain.entity, domain.value-object, rest.client [client], rest.model, rest.server [server]
+# The mapping goes from the contract to the parameter, and a server needs the other direction (R1.5f).
+rialto: "1.0.0"
+info: {name: object-parameter, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/clubs.json, version: 2.0.0, status: current}
+types:
+  Area: {kind: value, properties: {city: {type: string}, radiusKm: {type: int32}}}
+  Nearby: {kind: value, properties: {area: {type: Area}}}
+  Club: {kind: entity, identity: [id], properties: {id: {type: uuid}, name: {type: string}}}
+mappings:
+  - source: Area
+    target: api#/components/schemas/AreaFilter
+    direction: toTarget
+    properties: {city: {source: city}, radius: {source: radiusKm}}
+operations:
+  findNearbyClubs:
+    rest: api#/paths/~1clubs~1nearby/get
+    input: Nearby
+    parameters: {area: area}
+    output: list<Club>
+    maxItems: 10

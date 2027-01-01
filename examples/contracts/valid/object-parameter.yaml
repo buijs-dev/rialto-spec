@@ -1,0 +1,22 @@
+# capabilities: domain.entity, domain.value-object, rest.client [client], rest.model, rest.server [server]
+# An object as query parameter, with a mapping from its schema toward the type of the property (R1.5f).
+rialto: "1.0.0"
+info: {name: object-parameter, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/clubs.json, version: 2.0.0, status: current}
+types:
+  Area: {kind: value, properties: {city: {type: string}, radiusKm: {type: int32}}}
+  Nearby: {kind: value, properties: {area: {type: Area}}}
+  Club: {kind: entity, identity: [id], properties: {id: {type: uuid}, name: {type: string}}}
+mappings:
+  - source: api#/components/schemas/AreaFilter
+    target: Area
+    direction: toTarget
+    properties: {city: {source: city}, radiusKm: {source: radius}}
+operations:
+  findNearbyClubs:
+    rest: api#/paths/~1clubs~1nearby/get
+    input: Nearby
+    parameters: {area: area}
+    output: list<Club>
+    maxItems: 10

@@ -31,7 +31,8 @@ slice 2 REST and errors.
 - The [REST profile](spec/profiles/rest.md) (R): what the operations of a contract mean next to the OpenAPI document, and
   what generated clients and servers keep.
   - Every path and query parameter belongs to a property that `parameters` names, with a type that corresponds
-    (R1.5, `RIALTO-P015`).
+    (R1.5, `RIALTO-P015`). An object as parameter has a mapping from its schema toward the type of the property (R1.5f),
+    and a query parameter of `list.wire` is not in `parameters` (R1.5h).
   - `output: list<T>` is a plain list, with a declared maximum and with the schema of `T` as its items (R2.7,
     `RIALTO-P033`).
 - The [overview](spec/overview.md), [core](spec/core.md) and the [contract format](spec/contract.md). Core defines the

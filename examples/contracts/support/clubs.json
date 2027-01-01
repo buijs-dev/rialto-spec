@@ -267,6 +267,38 @@
           }
         }
       }
+    },
+    "/clubs/nearby": {
+      "get": {
+        "operationId": "findNearbyClubs",
+        "parameters": [
+          {
+            "name": "area",
+            "in": "query",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "$ref": "#/components/schemas/AreaFilter"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "At most ten clubs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "maxItems": 10,
+                  "items": {
+                    "$ref": "#/components/schemas/Club"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -320,6 +352,21 @@
           "junior",
           "senior"
         ]
+      },
+      "AreaFilter": {
+        "type": "object",
+        "required": [
+          "city",
+          "radius"
+        ],
+        "properties": {
+          "city": {
+            "type": "string"
+          },
+          "radius": {
+            "type": "integer"
+          }
+        }
       }
     }
   }
