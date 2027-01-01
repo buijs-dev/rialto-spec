@@ -1,0 +1,16 @@
+# orderId is the only parameter of the API.
+rialto: "1.0.0"
+info: {name: r1-5c, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/orders.json, version: 1.0.0, status: current}
+types:
+  OrderLine: {kind: entity, identity: [id], properties: {id: {type: uuid}, label: {type: string}}}
+  Order:
+    kind: entity
+    identity: [id]
+    properties: {id: {type: uuid}, number: {type: string}, lines: {type: list<OrderLine>, relation: owned}}
+operations:
+  getOrder:
+    rest: api#/paths/~1orders~1{orderId}/get
+    parameters: {orderId: id}
+    output: Order

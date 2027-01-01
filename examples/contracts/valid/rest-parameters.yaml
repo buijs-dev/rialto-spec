@@ -1,0 +1,43 @@
+# capabilities: domain.entity, domain.relationship, domain.shape, domain.shape.partial, rest.client [client], rest.model, rest.server [server], versioning.deprecation, versioning.multi-source
+# Parameters of the path item and by $ref, a header that needs no mapping, a path to the identity of a line, a subject
+# next to an input, a list as query parameter, and a parameter that only the current API version has (R1.5).
+rialto: "1.0.0"
+info: {name: rest-parameters, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/clubs.json, version: 2.0.0, status: current}
+  apiV1: {kind: openapi, path: ../support/clubs-v1.json, version: 1.0.0, status: deprecated, deprecated: '2026-11-01'}
+types:
+  Line: {kind: entity, identity: [id], properties: {id: {type: uuid}, label: {type: string}}}
+  Club:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      name: {type: string}
+      tags: {type: list<string>}
+      lines: {type: list<Line>, relation: owned}
+shapes:
+  CountLines: {source: Line, partial: true, properties: {label: {role: caller}}}
+operations:
+  getClub:
+    rest: api#/paths/~1clubs~1{clubId}/get
+    parameters: {clubId: id}
+    output: Club
+  flagLine:
+    rest: api#/paths/~1clubs~1{clubId}~1lines~1{lineId}~1flag/post
+    parameters: {clubId: id, lineId: lines.id}
+    output: Club
+    handler: authored
+  countLines:
+    rest: api#/paths/~1clubs~1{clubId}~1lines~1count/post
+    subject: Club
+    parameters: {clubId: id, label: label}
+    input: CountLines
+    handler: authored
+  suggestClubs:
+    rest:
+      api: api#/paths/~1clubs~1suggestions/get
+      apiV1: apiV1#/paths/~1clubs~1suggestions/get
+    parameters: {q: name, tags: tags}
+    output: list<Club>
+    maxItems: 10

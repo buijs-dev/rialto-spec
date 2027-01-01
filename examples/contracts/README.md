@@ -53,6 +53,6 @@ The line lists its entries separated by `, `. An entry has one of three forms:
 | `<concern>: <strategy>` | the strategy chosen for a concern | `update: merge-patch` |
 | `<capability> [<side>]` | a capability of one side: `server`, `client` or `view` | `rest.server [server]` |
 
-The test contracts here are those of the contract format (K), core (C), and the domain (D) and mapping (M) profiles. The
+The test contracts here are those of the contract format (K), core (C), and the domain (D), mapping (M) and REST (R) profiles. The
 test contracts of the other profiles, and the runner's `--level` option over the conformance levels, follow with the
 slice of that profile and with slice 10.

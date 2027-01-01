@@ -1,0 +1,18 @@
+# expect: RIALTO-P033
+# The API returns one order here, not an array.
+rialto: "1.0.0"
+info: {name: r2-7c, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/orders.json, version: 1.0.0, status: current}
+types:
+  OrderLine: {kind: entity, identity: [id], properties: {id: {type: uuid}, label: {type: string}}}
+  Order:
+    kind: entity
+    identity: [id]
+    properties: {id: {type: uuid}, number: {type: string}, lines: {type: list<OrderLine>, relation: owned}}
+operations:
+  getOrders:
+    rest: api#/paths/~1orders~1{orderId}/get
+    parameters: {orderId: id}
+    output: list<Order>
+    maxItems: 10

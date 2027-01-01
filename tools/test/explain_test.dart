@@ -170,6 +170,16 @@ void main() {
       });
     });
 
+    test('finds a capability only in the table of capabilities, and not in one of the keys of an operation', () {
+      writeExplainIndex(repository);
+
+      expect(
+        file('spec/profiles/rest.md').readAsStringSync(),
+        contains(RegExp(r'^\| `parameters` \|.*R1\.5', multiLine: true)),
+      );
+      expect(index()['requirements']['R1.5b']['capabilities'], isEmpty);
+    });
+
     test('leaves out the fix and the pair that a requirement does not have', () {
       writeExplainIndex(repository);
 

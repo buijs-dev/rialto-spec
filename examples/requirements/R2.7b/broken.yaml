@@ -1,0 +1,23 @@
+# expect: RIALTO-P033
+# The operation returns pages, so its output is not a plain list.
+rialto: "1.0.0"
+info: {name: r2-7b, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/orders.json, version: 1.0.0, status: current}
+types:
+  OrderLine: {kind: entity, identity: [id], properties: {id: {type: uuid}, label: {type: string}}}
+  Order:
+    kind: entity
+    identity: [id]
+    properties: {id: {type: uuid}, number: {type: string}, lines: {type: list<OrderLine>, relation: owned}}
+operations:
+  listOrders:
+    rest: api#/paths/~1orders/get
+    output: list<Order>
+    maxItems: 10
+    list:
+      fields: {id: {}}
+      pagination: {strategy: offset, limit: {default: 10, max: 100}}
+      wire:
+        parameters: {limit: limit, offset: offset}
+        response: {items: /items}

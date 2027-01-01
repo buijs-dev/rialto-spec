@@ -1,0 +1,17 @@
+# expect: RIALTO-P015
+# orderId is a uuid in the API, and the id of an order is a number here.
+rialto: "1.0.0"
+info: {name: r1-5f, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/orders.json, version: 1.0.0, status: current}
+types:
+  OrderLine: {kind: entity, identity: [id], properties: {id: {type: uuid}, label: {type: string}}}
+  Order:
+    kind: entity
+    identity: [id]
+    properties: {id: {type: int32}, lines: {type: list<OrderLine>, relation: owned}}
+operations:
+  getOrder:
+    rest: api#/paths/~1orders~1{orderId}/get
+    parameters: {orderId: id}
+    output: Order

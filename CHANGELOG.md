@@ -8,7 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 The first version, built in slices. Slice 0: the whole contract format 1.0.0 with its JSON Schema, the rules every
 generator follows, and the test contracts that check a tool against them. What each section means for generated code
-comes with the profile of its slice: slice 1 brings domain and mapping.
+comes with the profile of its slice: slice 1 brings domain and mapping,
+slice 2 REST and errors.
 
 ### Added
 
@@ -20,13 +21,19 @@ comes with the profile of its slice: slice 1 brings domain and mapping.
   [sources and references](docs/guides/sources-and-references.md),
   [remote sources and the lock](docs/guides/remote-sources.md) and [types](docs/guides/types.md).
 
-- The handbook explains the specification to contract authors, with examples. Its first chapter is
-  [mapping](handbook/mapping.md).
+- The handbook explains the specification to contract authors, with examples. Its chapters are
+  [REST operations](handbook/rest.md) and [mapping](handbook/mapping.md).
 - A short explanation of a requirement, with how to solve an error about it: [`explain/`](explain/mapping.yaml), and the
-  index [`explain-index.json`](explain/explain-index.json) for tools. The first ones explain enum values (M3.5) and the
-  types that correspond (M3.13). Each has a pair of contracts below `examples/requirements/`, one with the error and one
+  index [`explain-index.json`](explain/explain-index.json) for tools. The first ones explain enum values (M3.5), the
+  types that correspond (M3.13), the parameters of an operation (R1.5) and plain lists (R2.7). Each has a pair of contracts below `examples/requirements/`, one with the error and one
   without.
 - M3.5 and M3.13 have parts with a number of their own, such as M3.5b and M3.13f, so that an error names the exact rule.
+- The [REST profile](spec/profiles/rest.md) (R): what the operations of a contract mean next to the OpenAPI document, and
+  what generated clients and servers keep.
+  - Every path and query parameter belongs to a property that `parameters` names, with a type that corresponds
+    (R1.5, `RIALTO-P015`).
+  - `output: list<T>` is a plain list, with a declared maximum and with the schema of `T` as its items (R2.7,
+    `RIALTO-P033`).
 - The [overview](spec/overview.md), [core](spec/core.md) and the [contract format](spec/contract.md). Core defines the
   terms and the rules every generator follows (C1–C8).
 - Every requirement has a stable id, such as `K1.2`, so tools, tests and findings can cite it. Requirements use MUST,
