@@ -1,0 +1,16 @@
+# expect: RIALTO-P015
+# capabilities: auth.server [server], domain.entity, rest.client [client], rest.model, rest.server [server]
+# Nothing says which property thingId is (R1.5b).
+rialto: "1.0.0"
+info: {name: unmapped-parameter, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/api.json, version: 2.0.0, status: current}
+auth:
+  providers: {main: {issuer: https://auth.example.invalid}}
+  scopes: {"things:read": {scheme: api#/components/securitySchemes/bearer}}
+types:
+  Thing: {kind: entity, identity: [id], properties: {id: {type: uuid}}}
+operations:
+  getThing:
+    rest: api#/paths/~1things~1{thingId}/get
+    output: Thing

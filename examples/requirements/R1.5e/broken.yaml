@@ -1,0 +1,18 @@
+# expect: RIALTO-P015
+# Several lines can have the same label, so it does not pick one.
+rialto: "1.0.0"
+info: {name: r1-5e, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/orders.json, version: 1.0.0, status: current}
+types:
+  OrderLine: {kind: entity, identity: [id], properties: {id: {type: uuid}, label: {type: string}}}
+  Order:
+    kind: entity
+    identity: [id]
+    properties: {id: {type: uuid}, number: {type: string}, lines: {type: list<OrderLine>, relation: owned}}
+operations:
+  flagLine:
+    rest: api#/paths/~1orders~1{orderId}~1lines~1{lineId}~1flag/post
+    parameters: {orderId: id, lineId: lines.label}
+    output: Order
+    handler: authored

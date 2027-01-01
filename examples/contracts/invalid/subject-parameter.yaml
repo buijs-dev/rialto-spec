@@ -1,0 +1,26 @@
+# expect: RIALTO-P015
+# capabilities: domain.entity, domain.relationship, domain.shape, domain.shape.partial, rest.client [client], rest.model, rest.server [server]
+# The path parameter addresses the club, which is the subject. The label is a property of the input only (R1.5d).
+rialto: "1.0.0"
+info: {name: subject-parameter, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/clubs.json, version: 2.0.0, status: current}
+types:
+  Line: {kind: entity, identity: [id], properties: {id: {type: uuid}, label: {type: string}}}
+  Club:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      name: {type: string}
+      tags: {type: list<string>}
+      lines: {type: list<Line>, relation: owned}
+shapes:
+  CountLines: {source: Line, partial: true, properties: {label: {role: caller}}}
+operations:
+  countLines:
+    rest: api#/paths/~1clubs~1{clubId}~1lines~1count/post
+    subject: Club
+    parameters: {clubId: label, label: label}
+    input: CountLines
+    handler: authored

@@ -1,0 +1,76 @@
+# The short explanation of each requirement of the REST profile (spec/profiles/rest.md). CONTRIBUTING.md describes the
+# keys. After a change, run: dart run tools/bin/explain_index.dart
+R1.5:
+  title: Every parameter belongs to a property
+  audience: author
+  inShort: For each path and query parameter of the API, `parameters` says which property of your contract it is.
+R1.5a:
+  title: Which parameters this is about
+  audience: reference
+  inShort: >-
+    The rules hold for path and query parameters, also those on the path item. They do not hold for headers, cookies and
+    the parameters that `list.wire` already names.
+R1.5b:
+  title: A parameter that is not mapped
+  audience: author
+  inShort: A parameter and a property with the same name do not belong together by themselves.
+  fix: "Add the parameter to `parameters`, such as `parameters: {orderId: id}`."
+R1.5c:
+  title: Unknown parameter name
+  audience: author
+  inShort: Each key of `parameters` is a path or query parameter in the OpenAPI document.
+  fix: Correct the name, or remove the key. A header does not belong in `parameters`.
+R1.5d:
+  title: A property that does not exist
+  audience: author
+  inShort: >-
+    A parameter maps to a property of what the operation is about: its `subject`, `input`, `output`, `transition` or
+    `link`. With a `subject`, a path parameter always maps to the subject. When more than one
+    of them has the property, the `input` comes first, then the `subject`, then the `output`.
+  fix: Correct the path. When the property belongs to another type, name that type with `subject`.
+R1.5e:
+  title: A path through a list
+  audience: author
+  inShort: >-
+    A path that goes through a list picks one element, so it ends at the identity of that element. With an identity of
+    several properties, each of them has a parameter.
+  fix: End the path at the identity of the element, such as `lines.id`, and map a parameter to each part of it.
+R1.5f:
+  title: The types of a parameter and its property
+  audience: author
+  inShort: The parameter and the property hold the same kind of value, such as a `uuid` on both sides.
+  fix: Map the parameter to another property, or correct the type on one side.
+R1.5g:
+  title: A parameter that does not match
+  audience: tool-builder
+  inShort: An entity that differs from a path parameter is not found, even when the other parameters identify it.
+R2.7:
+  title: Returning a plain list
+  audience: author
+  inShort: With `output` as `list<T>`, the response is an array of `T`, without pages.
+R2.7a:
+  title: Maximum list size
+  audience: author
+  inShort: A plain list has no pages, so `maxItems` says how many elements it can hold. Only such a list has it.
+  fix: "Add `maxItems`, such as `maxItems: 10`. Without `list<T>` as output, remove it."
+R2.7b:
+  title: Plain lists cannot use pagination
+  audience: author
+  inShort: A response is either a plain list or a page, not both.
+  fix: Use `T` as output to keep the pages, or remove `list` to return a plain list.
+R2.7c:
+  title: The array in the API
+  audience: author
+  inShort: >-
+    Every success response in the OpenAPI document is a JSON array, and its items are the schema of `T`. An empty list is
+    an empty array, not a `204`.
+  fix: Point `rest` at the operation that returns the array, correct the `output`, or remove the `204`.
+R2.7d:
+  title: A maximum above that of the API
+  audience: author
+  inShort: The API already says how long the array can get, and the contract cannot allow more.
+  fix: Lower `maxItems` to the one in the OpenAPI document, or raise it there.
+R2.7e:
+  title: The server enforces the maximum
+  audience: tool-builder
+  inShort: A server never returns more than `maxItems` elements.

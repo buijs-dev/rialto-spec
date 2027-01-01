@@ -1,0 +1,38 @@
+# capabilities: domain.entity, domain.relationship, rest.client [client], rest.model, rest.server [server]
+# Plain lists of an entity, of an entity that a mapping pairs with the items, and of an enum (R2.7).
+rialto: "1.0.0"
+info: {name: list-output, version: 1.0.0}
+sources:
+  api: {kind: openapi, path: ../support/clubs.json, version: 2.0.0, status: current}
+types:
+  Level: {kind: enum, members: [junior, senior]}
+  Line: {kind: entity, identity: [id], properties: {id: {type: uuid}, label: {type: string}}}
+  Club:
+    kind: entity
+    identity: [id]
+    properties:
+      id: {type: uuid}
+      name: {type: string}
+      tags: {type: list<string>}
+      lines: {type: list<Line>, relation: owned}
+mappings:
+  - source: Line
+    target: api#/components/schemas/Line
+    direction: toTarget
+    properties: {id: {source: id}, label: {source: label}}
+operations:
+  suggestClubs:
+    rest: api#/paths/~1clubs~1suggestions/get
+    parameters: {q: name, tags: tags}
+    output: list<Club>
+    maxItems: 10
+  getLines:
+    rest: api#/paths/~1clubs~1{clubId}~1lines/get
+    subject: Club
+    parameters: {clubId: id}
+    output: list<Line>
+    maxItems: 10
+  getLevels:
+    rest: api#/paths/~1levels/get
+    output: list<Level>
+    maxItems: 2

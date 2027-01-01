@@ -372,11 +372,16 @@ class _ExplainIndex {
     return headingAnchor(heading.group(1)!);
   }
 
-  /// The capabilities whose row in [document] names [id], or the requirement that [id] is a part of.
+  /// The capabilities whose row under the heading Capabilities in [document] names [id], or the requirement that [id] is a part of.
   List<String> _capabilities(File document, String id) {
     final whole = id.replaceFirst(RegExp(r'[a-z]$'), '');
+    final section = document
+        .readAsLinesSync()
+        .skipWhile((line) => line != '## Capabilities')
+        .skip(1)
+        .takeWhile((line) => !_sectionHeading.hasMatch(line));
     return [
-      for (final row in document.readAsLinesSync().map(_capabilityRow.firstMatch).nonNulls)
+      for (final row in section.map(_capabilityRow.firstMatch).nonNulls)
         if (_requirement.allMatches(row.group(2)!).any((match) => {id, whole}.contains(match.group(0)))) row.group(1)!,
     ];
   }

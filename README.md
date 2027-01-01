@@ -161,8 +161,8 @@ specification, its test contracts and documentation, and the tooling and generat
 | Slice | Content | Status |
 |---|---|---|
 | 0 | Foundation: the whole contract format and its [JSON Schema](spec/contract-1.0.0.schema.json), [core](spec/core.md) (C1–C8), [contract](spec/contract.md) (K), the shared test contracts for the format | done |
-| 1 | [Domain](spec/profiles/domain.md) and [mapping](spec/profiles/mapping.md) profiles (D, M), `jsonschema` sources, the [Shipment example](examples/shipment/README.md) | this repository |
-| 2 | REST and errors profiles (R, E) | planned |
+| 1 | [Domain](spec/profiles/domain.md) and [mapping](spec/profiles/mapping.md) profiles (D, M), `jsonschema` sources, the [Shipment example](examples/shipment/README.md) | done |
+| 2 | [REST](spec/profiles/rest.md) and errors profiles (R, E) | in progress |
 | 3 | Persistence profile (P) | planned |
 | 4 | Query profile (Q) | planned |
 | 5 | Lifecycle profile (L) | planned |
@@ -183,8 +183,8 @@ example grows with the slices.
 3. [Core](spec/core.md): terminology and the rules every generator follows.
 4. Profiles, one per layer, in their slices.
 
-To write a contract, start with the handbook. It explains the rules with examples and starts with one chapter,
-[Mapping](handbook/mapping.md).
+To write a contract, start with the handbook. It explains the rules with examples and has two chapters so
+far: [REST operations](handbook/rest.md) and [mapping](handbook/mapping.md).
 
 Every requirement has a stable id, such as `K1.2`, with a letter per document (C, K, A, D, E, L, R, M, P, Q, S, U,
 V), and uses the keywords MUST, SHOULD and MAY (BCP 14). Every document ends with the rationale for its choices.

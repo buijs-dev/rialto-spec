@@ -1,3 +1,7 @@
 # What each diagnostic code means, in one line. The requirements of a code are in the table in spec/contract.md.
+RIALTO-P015: A path or query parameter of the API does not belong to a property of the contract.
+RIALTO-P033: >-
+  A plain list has no maximum or one above that of the API, has pages too, or is not what the API returns. Or an
+  operation without a plain list has `maxItems`.
 RIALTO-P050: An enum value or a union variant has no counterpart.
 RIALTO-P052: Two values do not fit together, or a nested object has no mapping of its own.

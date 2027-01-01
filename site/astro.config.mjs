@@ -37,7 +37,7 @@ export default defineConfig({
                             : []),
                     ],
                 },
-                { label: 'Handbook', items: [{ slug: 'handbook/mapping' }] },
+                { label: 'Handbook', items: [{ slug: 'handbook/rest' }, { slug: 'handbook/mapping' }] },
                 {
                     label: 'Examples',
                     // Shipment first: every document draws from it; the test contracts are mostly for implementations.

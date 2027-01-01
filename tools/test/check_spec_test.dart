@@ -22,10 +22,10 @@ void main() {
     });
 
     test('a reference to a requirement of a document of a later slice is accepted', () {
-      // The REST profile (prefix R) does not exist yet, so R9.1 may be named; core (prefix C) exists, so
+      // The versioning profile (prefix V) does not exist yet, so V99.1 may be named; core (prefix C) exists, so
       // C99.1 may not.
-      expect(File('${repository.path}/spec/profiles/rest.md').existsSync(), isFalse);
-      write(repository, 'docs/later.md', '# Later\n\nSee R9.1 and C99.1.\n');
+      expect(File('${repository.path}/spec/profiles/versioning.md').existsSync(), isFalse);
+      write(repository, 'docs/later.md', '# Later\n\nSee V99.1 and C99.1.\n');
 
       expect(errors(), ['docs/later.md: reference to unknown requirement C99.1']);
     });

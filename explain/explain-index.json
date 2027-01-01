@@ -2,6 +2,254 @@
   "formatVersion": 1,
   "specification": "1.0.0",
   "requirements": {
+    "R1.5": {
+      "title": "Every parameter belongs to a property",
+      "audience": "author",
+      "inShort": "For each path and query parameter of the API, `parameters` says which property of your contract it is.",
+      "codes": [
+        "RIALTO-P015"
+      ],
+      "capabilities": [],
+      "specification": "spec/profiles/rest.md#r1-sources-and-identity",
+      "handbook": [
+        {
+          "title": "What do I do with the parameters?",
+          "link": "handbook/rest.md#what-do-i-do-with-the-parameters"
+        }
+      ]
+    },
+    "R1.5a": {
+      "title": "Which parameters this is about",
+      "audience": "reference",
+      "inShort": "The rules hold for path and query parameters, also those on the path item. They do not hold for headers, cookies and the parameters that `list.wire` already names.",
+      "codes": [],
+      "capabilities": [],
+      "specification": "spec/profiles/rest.md#r1-sources-and-identity",
+      "handbook": []
+    },
+    "R1.5b": {
+      "title": "A parameter that is not mapped",
+      "audience": "author",
+      "inShort": "A parameter and a property with the same name do not belong together by themselves.",
+      "fix": "Add the parameter to `parameters`, such as `parameters: {orderId: id}`.",
+      "codes": [
+        "RIALTO-P015"
+      ],
+      "capabilities": [],
+      "specification": "spec/profiles/rest.md#r1-sources-and-identity",
+      "handbook": [
+        {
+          "title": "What do I do with the parameters?",
+          "link": "handbook/rest.md#what-do-i-do-with-the-parameters"
+        }
+      ],
+      "pair": {
+        "broken": "examples/requirements/R1.5b/broken.yaml",
+        "fixed": "examples/requirements/R1.5b/fixed.yaml"
+      }
+    },
+    "R1.5c": {
+      "title": "Unknown parameter name",
+      "audience": "author",
+      "inShort": "Each key of `parameters` is a path or query parameter in the OpenAPI document.",
+      "fix": "Correct the name, or remove the key. A header does not belong in `parameters`.",
+      "codes": [
+        "RIALTO-P015"
+      ],
+      "capabilities": [],
+      "specification": "spec/profiles/rest.md#r1-sources-and-identity",
+      "handbook": [
+        {
+          "title": "What do I do with the parameters?",
+          "link": "handbook/rest.md#what-do-i-do-with-the-parameters"
+        }
+      ],
+      "pair": {
+        "broken": "examples/requirements/R1.5c/broken.yaml",
+        "fixed": "examples/requirements/R1.5c/fixed.yaml"
+      }
+    },
+    "R1.5d": {
+      "title": "A property that does not exist",
+      "audience": "author",
+      "inShort": "A parameter maps to a property of what the operation is about: its `subject`, `input`, `output`, `transition` or `link`. With a `subject`, a path parameter always maps to the subject. When more than one of them has the property, the `input` comes first, then the `subject`, then the `output`.",
+      "fix": "Correct the path. When the property belongs to another type, name that type with `subject`.",
+      "codes": [
+        "RIALTO-P015"
+      ],
+      "capabilities": [],
+      "specification": "spec/profiles/rest.md#r1-sources-and-identity",
+      "handbook": [
+        {
+          "title": "What do I do with the parameters?",
+          "link": "handbook/rest.md#what-do-i-do-with-the-parameters"
+        }
+      ],
+      "pair": {
+        "broken": "examples/requirements/R1.5d/broken.yaml",
+        "fixed": "examples/requirements/R1.5d/fixed.yaml"
+      }
+    },
+    "R1.5e": {
+      "title": "A path through a list",
+      "audience": "author",
+      "inShort": "A path that goes through a list picks one element, so it ends at the identity of that element. With an identity of several properties, each of them has a parameter.",
+      "fix": "End the path at the identity of the element, such as `lines.id`, and map a parameter to each part of it.",
+      "codes": [
+        "RIALTO-P015"
+      ],
+      "capabilities": [],
+      "specification": "spec/profiles/rest.md#r1-sources-and-identity",
+      "handbook": [
+        {
+          "title": "What do I do with the parameters?",
+          "link": "handbook/rest.md#what-do-i-do-with-the-parameters"
+        }
+      ],
+      "pair": {
+        "broken": "examples/requirements/R1.5e/broken.yaml",
+        "fixed": "examples/requirements/R1.5e/fixed.yaml"
+      }
+    },
+    "R1.5f": {
+      "title": "The types of a parameter and its property",
+      "audience": "author",
+      "inShort": "The parameter and the property hold the same kind of value, such as a `uuid` on both sides.",
+      "fix": "Map the parameter to another property, or correct the type on one side.",
+      "codes": [
+        "RIALTO-P015"
+      ],
+      "capabilities": [],
+      "specification": "spec/profiles/rest.md#r1-sources-and-identity",
+      "handbook": [
+        {
+          "title": "What do I do with the parameters?",
+          "link": "handbook/rest.md#what-do-i-do-with-the-parameters"
+        }
+      ],
+      "pair": {
+        "broken": "examples/requirements/R1.5f/broken.yaml",
+        "fixed": "examples/requirements/R1.5f/fixed.yaml"
+      }
+    },
+    "R1.5g": {
+      "title": "A parameter that does not match",
+      "audience": "tool-builder",
+      "inShort": "An entity that differs from a path parameter is not found, even when the other parameters identify it.",
+      "codes": [],
+      "capabilities": [],
+      "specification": "spec/profiles/rest.md#r1-sources-and-identity",
+      "handbook": []
+    },
+    "R2.7": {
+      "title": "Returning a plain list",
+      "audience": "author",
+      "inShort": "With `output` as `list<T>`, the response is an array of `T`, without pages.",
+      "codes": [
+        "RIALTO-P033"
+      ],
+      "capabilities": [],
+      "specification": "spec/profiles/rest.md#r2-schemas-and-wire-representation",
+      "handbook": [
+        {
+          "title": "How do I return a plain list?",
+          "link": "handbook/rest.md#how-do-i-return-a-plain-list"
+        }
+      ]
+    },
+    "R2.7a": {
+      "title": "Maximum list size",
+      "audience": "author",
+      "inShort": "A plain list has no pages, so `maxItems` says how many elements it can hold. Only such a list has it.",
+      "fix": "Add `maxItems`, such as `maxItems: 10`. Without `list<T>` as output, remove it.",
+      "codes": [
+        "RIALTO-P033"
+      ],
+      "capabilities": [],
+      "specification": "spec/profiles/rest.md#r2-schemas-and-wire-representation",
+      "handbook": [
+        {
+          "title": "How do I return a plain list?",
+          "link": "handbook/rest.md#how-do-i-return-a-plain-list"
+        }
+      ],
+      "pair": {
+        "broken": "examples/requirements/R2.7a/broken.yaml",
+        "fixed": "examples/requirements/R2.7a/fixed.yaml"
+      }
+    },
+    "R2.7b": {
+      "title": "Plain lists cannot use pagination",
+      "audience": "author",
+      "inShort": "A response is either a plain list or a page, not both.",
+      "fix": "Use `T` as output to keep the pages, or remove `list` to return a plain list.",
+      "codes": [
+        "RIALTO-P033"
+      ],
+      "capabilities": [],
+      "specification": "spec/profiles/rest.md#r2-schemas-and-wire-representation",
+      "handbook": [
+        {
+          "title": "How do I return a plain list?",
+          "link": "handbook/rest.md#how-do-i-return-a-plain-list"
+        }
+      ],
+      "pair": {
+        "broken": "examples/requirements/R2.7b/broken.yaml",
+        "fixed": "examples/requirements/R2.7b/fixed.yaml"
+      }
+    },
+    "R2.7c": {
+      "title": "The array in the API",
+      "audience": "author",
+      "inShort": "Every success response in the OpenAPI document is a JSON array, and its items are the schema of `T`. An empty list is an empty array, not a `204`.",
+      "fix": "Point `rest` at the operation that returns the array, correct the `output`, or remove the `204`.",
+      "codes": [
+        "RIALTO-P033"
+      ],
+      "capabilities": [],
+      "specification": "spec/profiles/rest.md#r2-schemas-and-wire-representation",
+      "handbook": [
+        {
+          "title": "How do I return a plain list?",
+          "link": "handbook/rest.md#how-do-i-return-a-plain-list"
+        }
+      ],
+      "pair": {
+        "broken": "examples/requirements/R2.7c/broken.yaml",
+        "fixed": "examples/requirements/R2.7c/fixed.yaml"
+      }
+    },
+    "R2.7d": {
+      "title": "A maximum above that of the API",
+      "audience": "author",
+      "inShort": "The API already says how long the array can get, and the contract cannot allow more.",
+      "fix": "Lower `maxItems` to the one in the OpenAPI document, or raise it there.",
+      "codes": [
+        "RIALTO-P033"
+      ],
+      "capabilities": [],
+      "specification": "spec/profiles/rest.md#r2-schemas-and-wire-representation",
+      "handbook": [
+        {
+          "title": "How do I return a plain list?",
+          "link": "handbook/rest.md#how-do-i-return-a-plain-list"
+        }
+      ],
+      "pair": {
+        "broken": "examples/requirements/R2.7d/broken.yaml",
+        "fixed": "examples/requirements/R2.7d/fixed.yaml"
+      }
+    },
+    "R2.7e": {
+      "title": "The server enforces the maximum",
+      "audience": "tool-builder",
+      "inShort": "A server never returns more than `maxItems` elements.",
+      "codes": [],
+      "capabilities": [],
+      "specification": "spec/profiles/rest.md#r2-schemas-and-wire-representation",
+      "handbook": []
+    },
     "M3.5": {
       "title": "Enum values correspond only as declared",
       "audience": "author",
@@ -305,6 +553,27 @@
     }
   },
   "codes": {
+    "RIALTO-P015": {
+      "inShort": "A path or query parameter of the API does not belong to a property of the contract.",
+      "requirements": [
+        "R1.5",
+        "R1.5b",
+        "R1.5c",
+        "R1.5d",
+        "R1.5e",
+        "R1.5f"
+      ]
+    },
+    "RIALTO-P033": {
+      "inShort": "A plain list has no maximum or one above that of the API, has pages too, or is not what the API returns. Or an operation without a plain list has `maxItems`.",
+      "requirements": [
+        "R2.7",
+        "R2.7a",
+        "R2.7b",
+        "R2.7c",
+        "R2.7d"
+      ]
+    },
     "RIALTO-P050": {
       "inShort": "An enum value or a union variant has no counterpart.",
       "requirements": [

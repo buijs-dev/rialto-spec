@@ -49,9 +49,11 @@ const validTestContracts = {
   'valid/fragments-recursive/': ['K5'],
   'valid/jsonschema-root.yaml': ['M2'],
   'valid/jsonschema-source.yaml': ['K1', 'M2'],
+  'valid/list-output.yaml': ['R2'],
   'valid/mapping-paths.yaml': ['M2', 'M3'],
   'valid/minimal.yaml': ['K1'],
   'valid/property-rules.yaml': ['D3'],
+  'valid/rest-parameters.yaml': ['R1'],
   // The contract of the Starter conformance level: one small application.
   'valid/starter.yaml': ['D2', 'D4', 'M1', 'M2', 'R1', 'R4', 'E1', 'E2'],
   'valid/type-expressions.yaml': ['K2'],
